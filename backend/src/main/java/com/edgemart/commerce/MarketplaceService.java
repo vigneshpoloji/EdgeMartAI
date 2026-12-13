@@ -111,6 +111,7 @@ public class MarketplaceService {
     r.put("status", p.status == null ? "active" : p.status);
     r.put("details", p.details == null ? Map.of() : p.details);
     r.put("rxRequired", p.rxRequired);
+    r.put("sampleListing", p.sampleListing);
     r.put("createdAt", p.createdAt == null ? Instant.EPOCH.toString() : p.createdAt);
     r.put("updatedAt", p.updatedAt == null ? Instant.EPOCH.toString() : p.updatedAt);
     return r;

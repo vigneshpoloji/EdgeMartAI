@@ -7,14 +7,16 @@ export function catalogueProduct(product, profile) {
   const details = product.details || {};
   const pack = { label: product.variant, price, originalPrice: price };
   const information = product.attribute || 'Details not supplied';
+  const sample = product.sampleListing === true;
+  const name = sample ? `${product.name} · Sample` : product.name;
   return {
     ...product, ...details, category: product.department, subCategory: product.subCategory || 'other',
-    price, originalPrice: price, discountPercent: 0, inStock: product.stock > 0,
+    name, price, originalPrice: price, discountPercent: 0, inStock: !sample && product.stock > 0,
     sellerId: product.sellerId, sellerProduct: true, brand: profile.store, store: profile.store,
-    title: product.name, short: product.name, subtitle: product.description, caption: product.description,
+    title: name, short: name, subtitle: product.description, caption: product.description,
     collection: product.department==='books'?({fiction:'Fiction',nonfiction:'Non-fiction',education:'Education'}[product.subCategory]||'Other books'):product.collection,
     images: product.image ? [product.image] : [], rating: 0, ratingsCount: 0, reviewsCount: 0,
-    tag: product.stock ? 'Available' : 'Sold out', tone: 'mint', colour: 'violet',
+    tag: sample ? 'Sample listing' : product.stock ? 'Available' : 'Sold out', tone: 'mint', colour: 'violet',
     packSizes: [pack], packs: [pack], weights: [pack], sizes: [product.variant],
     variants: { colors: [{ name: product.variant }] }, aboutItem: [product.description, information],
     specs: { Information: information }, featuresTable: { Information: information },

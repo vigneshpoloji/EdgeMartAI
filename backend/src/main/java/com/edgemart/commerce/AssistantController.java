@@ -20,7 +20,7 @@ public class AssistantController {
     contents.add(Map.of("role","user","parts",List.of(Map.of("text",message))));
     Set<String> sellers=new HashSet<>();for(Object item:(List<?>)market.catalogue().get("profiles"))sellers.add(String.valueOf(Inputs.map(item).get("id")));
     List<Map<String,Object>> catalogue=new ArrayList<>();for(var product:market.products(department,null)){
-      if(!MarketplaceService.active(product)||!sellers.contains(product.getSellerId()))continue;
+      if(product.sampleListing||!MarketplaceService.active(product)||!sellers.contains(product.getSellerId()))continue;
       if(product.getName()==null||product.getPrice()==null)continue;
       catalogue.add(Map.of("name",product.getName(),"priceINR",product.getPrice(),"stock",Objects.requireNonNullElse(product.getStock(),0),"unit",product.variant==null?"Not supplied":product.variant));if(catalogue.size()==20)break;
     }

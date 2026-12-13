@@ -15,6 +15,7 @@ public class Product {
       createdAt,
       updatedAt;
   public boolean rxRequired;
+  public boolean sampleListing;
   public java.util.Map<String, String> details = new java.util.LinkedHashMap<>();
   @org.springframework.data.annotation.Version public Long version;
 

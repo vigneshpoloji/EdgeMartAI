@@ -11,7 +11,10 @@ export default function useBuyerCatalogue(department, native, apiCategory) {
     const initial=liveProducts?.length?liveProducts:native;
     const catalogue=liveBackend?mergeCatalogue(department,[],products,profiles):liveProducts?.length?mergeCatalogue(department,initial,products,profiles):previewEnabled?mergeCatalogue(department,native,products,profiles):native;
     if(!liveBackend||!['food','fruits'].includes(department))return catalogue;
-    if(!location)return [];
-    return catalogue.filter(p=>{const store=profiles.find(s=>s.id===p.sellerId);return store?.location&&distanceKm(location,store.location)<=radiusKm;});
+    return catalogue.filter(product => {
+      if (product.sampleListing) return true;
+      const store = profiles.find(profile => profile.id === product.sellerId);
+      return location && store?.location && distanceKm(location, store.location) <= radiusKm;
+    });
   },[department,native,liveProducts,products,profiles,previewEnabled,liveBackend,location,radiusKm]);
 }

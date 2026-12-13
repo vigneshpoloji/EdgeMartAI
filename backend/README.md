@@ -51,6 +51,12 @@ The backend calculates totals from stored prices and checks each quantity, listi
 
 Cash on Delivery is active. Stores that save a receiving UPI ID offer UPI at delivery. The seller confirms the full bank credit and records its 12-digit reference before the driver can complete delivery. Online prepayment requires a merchant payment integration. Prescription orders cannot advance to fulfilment until a pharmacist approval workflow is connected.
 
+### Starter products
+
+`starter-catalogue.json` supplies ten browse-only examples for each department. Each appears in the buyer catalogue and in the configured seller's Product list. The examples have zero stock and stay outside checkout.
+
+Run the `com.edgemart.tools.StarterCatalogue` class from the backend directory with `--check <private-config.yml>` to check the manifest and match the seller. The config supplies `spring.data.mongodb.uri` and `edgemart.import-owner-email`. Use `--apply` to add the samples after the updated app and photos are deployed. Existing product records are preserved on repeated runs.
+
 The separate delivery portal is `/delivery`, with login at `/delivery/login` and signup at `/delivery/signup`; `/?driver=1` remains compatible. Drivers register directly with name, email, password, mobile number, city and vehicle. New delivery accounts can pick up ready orders from the EdgeMart delivery network. Signup ignores caller-supplied roles and store assignments, and always creates a separate driver account. Existing email addresses must sign in with their existing account instead of being converted to drivers. Seller Studio's **Delivery partners** lists drivers who have accepted that store's orders, together with existing store-assigned drivers.
 
 Delivery login uses `/auth/driver/session`, `/auth/driver/login`, `/auth/driver/signup` and `/auth/driver/logout`. Buyer and driver identities occupy separate validated session slots, so they can work in the same browser. Signing out of one portal preserves the other portal's session. Passwords remain hashed, signup is rate limited, and CSRF protection applies to all mutations. Customer contact information remains restricted to the driver who accepts the order.

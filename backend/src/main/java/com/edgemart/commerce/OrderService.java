@@ -78,6 +78,8 @@ public class OrderService {
       Map<String, Object> i = Inputs.map(row);
       String id = Inputs.required(i, "id", 1, 160);
       Product p = market.requireProduct(id);
+      if (p.sampleListing)
+        throw new ApiException(409, "SAMPLE_LISTING", "This sample listing is for browsing.");
       if (!MarketplaceService.active(p) || p.getSellerId() == null)
         throw new ApiException(
             409, "PRODUCT_UNAVAILABLE", "A product is not available for ordering.");

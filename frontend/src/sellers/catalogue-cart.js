@@ -19,6 +19,7 @@ export function validateSellerBasket(lines, products, profiles) {
     if(!line.id?.startsWith('seller-product-'))continue;
     const p=products.find(p=>p.id===line.id);
     if(!p || p.status!=='active' || !profiles.some(s=>s.id===p.sellerId))return 'A product is no longer available. Close checkout and review your basket.';
+    if(p.sampleListing)return 'This sample listing is for browsing.';
     if(p.department!==line.category)return 'A product department changed. Review your basket.';
     if(p.rxRequired && !line.rxRequired)return 'Prescription requirements changed. Close checkout and add this product again.';
     // The nursery configurator can add explicitly selected catalogue extras.
