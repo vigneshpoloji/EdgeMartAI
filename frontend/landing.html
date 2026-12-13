@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f4f2e9">
-  <meta name="description" content="Shop across ten departments, discover local sellers, and track cash-on-delivery orders on EdgeMart AI.">
-  <meta property="og:site_name" content="EdgeMart AI">
+  <meta name="description" content="Shop across ten departments, discover local sellers, and track cash-on-delivery orders on EdgeMart.">
+  <meta property="og:site_name" content="EdgeMart">
   <meta name="google-site-verification" content="8iF9eJvdzMJaNjqHvt1ivmArd6gcyEcDCu8QOHmU6XE">
-  <title>EdgeMart AI | Online Shopping and Local Sellers</title>
+  <title>EdgeMart | Online Shopping and Local Sellers</title>
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
 
   <style>
@@ -188,7 +188,7 @@ a {
 }
 
 /* =========================================================
-   Header (Clean AI Search, Contact & Login/Signup)
+   Header
    ========================================================= */
 
 .site-header {
@@ -224,37 +224,19 @@ a {
   transform: rotate(-9deg) scale(1.08);
 }
 
-.brand small {
-  font-size: 11px;
-  letter-spacing: -0.3px;
-  vertical-align: top;
-  margin-left: 4px;
-  line-height: 2;
-}
-
-/* AI Search Bar */
-.ai-search-wrapper {
+/* Department search */
+.department-search {
   flex: 1;
   max-width: 480px;
   position: relative;
   border-radius: 9999px;
-  padding: 2px;
-  background: linear-gradient(90deg, #4285f4, #9b72cb, #d96570, #fbbc05, #34a853, #4285f4);
-  background-size: 300% 300%;
-  animation: aiStrokeGlow 5s ease infinite;
-  box-shadow: 0 4px 18px rgba(66, 133, 244, 0.15);
-  transition: transform 0.25s, box-shadow 0.25s;
+  border: 1px solid var(--line);
+  background: var(--paper);
 }
 
-.ai-search-wrapper:focus-within {
-  transform: scale(1.02);
-  box-shadow: 0 6px 24px rgba(155, 114, 203, 0.3);
-}
-
-@keyframes aiStrokeGlow {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+.department-search:focus-within {
+  outline: 2px solid #6748a1;
+  outline-offset: 2px;
 }
 
 .search-form {
@@ -1642,7 +1624,7 @@ footer > span {
 
 @media (max-width: 860px) {
   .site-header { flex-wrap: wrap; gap: 12px; }
-  .ai-search-wrapper { order: 3; max-width: 100%; width: 100%; }
+  .department-search { order: 3; max-width: 100%; width: 100%; }
   .hero-grid { grid-template-columns: 1fr; }
   .department-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .department-card, .department-card.wide { grid-column: span 1; }
@@ -1660,18 +1642,17 @@ footer > span {
     Skip to departments
   </a>
 
-  <!-- Header with AI Search, Contact Button, and Login/Signup -->
+  <!-- Site navigation -->
   <header class="site-header">
-    <a class="brand" href="landing.html" aria-label="EdgeMart AI home">
+    <a class="brand" href="landing.html" aria-label="EdgeMart home">
       <img src="logo.svg" width="40" height="40" alt="">
-      <span>EdgeMart<small>AI</small></span>
+      <span>EdgeMart</span>
     </a>
 
-    <!-- Clean AI Search Bar -->
-    <div class="ai-search-wrapper">
+    <div class="department-search">
       <form class="search-form" role="search" action="#departments">
         <label class="sr-only" for="department-search">Search departments or products</label>
-        <input type="search" id="department-search" placeholder="Ask or find your department..." autocomplete="off">
+        <input type="search" id="department-search" placeholder="Search departments or products" autocomplete="off">
         <button type="submit" aria-label="Search departments">↵</button>
       </form>
     </div>
@@ -1785,7 +1766,7 @@ footer > span {
     </section>
 
     <!-- Odometer Metrics -->
-    <section class="odometer-metrics-section" aria-label="EdgeMart AI credibility statistics">
+    <section class="odometer-metrics-section" aria-label="EdgeMart credibility statistics">
       <div class="odometer-grid">
         <div class="odometer-card">
           <div class="odometer-number-wrap">
@@ -2070,13 +2051,13 @@ footer > span {
                   <span class="dot-yellow"></span>
                   <span class="dot-green"></span>
                 </div>
-                <div class="browser-address-bar">https://edgemart.ai/shop</div>
+                <div class="browser-address-bar">EdgeMart / Departments</div>
               </div>
               <div class="laptop-dynamic-viewport">
                 <div class="laptop-icon-display" id="laptop-icon">🔍</div>
                 <span class="laptop-step-badge" id="laptop-tag">STEP 01</span>
                 <h4 id="laptop-title">Browse Departments</h4>
-                <p id="laptop-desc">Explore 10 curated worlds on our responsive web portal with real-time AI filters.</p>
+                <p id="laptop-desc">Browse ten departments and filter products by category.</p>
               </div>
             </div>
             <div class="laptop-chassis-base">
@@ -2087,7 +2068,7 @@ footer > span {
 
         <!-- Scrolling Sequential Steps 1, 2, 3 (Right) -->
         <div class="sticky-steps-track">
-          <div class="step-card active-step" data-step="1" data-icon="🔍" data-title="Browse Departments" data-desc="Explore 10 curated worlds on our responsive web portal with real-time AI filters.">
+          <div class="step-card active-step" data-step="1" data-icon="🔍" data-title="Browse Departments" data-desc="Browse ten departments and filter products by category.">
             <span class="step-number">STEP 01</span>
             <h3>1. Explore Curated Worlds</h3>
             <p>From organic produce to premium tech essentials, browse cleanly structured online catalogs built for seamless desktop and browser performance.</p>
@@ -2237,7 +2218,7 @@ footer > span {
   <footer>
     <a class="brand" href="landing.html">
       <img src="logo.svg" width="34" height="34" alt="">
-      <span>EdgeMart<small>AI</small></span>
+      <span>EdgeMart</span>
     </a>
     <p>Your everyday. With an edge.</p>
     <a href="#contact">
@@ -2246,7 +2227,7 @@ footer > span {
     <a href="/privacy.html">Privacy policy</a>
     <a href="/terms.html">Terms of service</a>
     <a href="/images/india/photo-credits.html" target="_blank" rel="noreferrer">Photo credits</a>
-    <span>© 2026 EDGEMART AI</span>
+    <span>© 2026 EDGEMART</span>
   </footer>
 
   <style>

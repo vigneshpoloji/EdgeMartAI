@@ -808,7 +808,7 @@ export const PHARMACY_CATEGORIES = [
   { id: 'all', name: 'All Healthcare', icon: '💊' },
   { id: 'medicines', name: 'Medicines (Rx)', icon: '🩺' },
   { id: 'devices', name: 'Devices & Diagnostics', icon: '🌡️' },
-  { id: 'wellness', name: 'Vitamins & Supplements', icon: '✨' },
+  { id: 'wellness', name: 'Vitamins & Supplements', icon: '💊' },
   { id: 'ayurveda', name: 'Ayurveda & Immunity', icon: '🌿' }
 ];
 
@@ -1212,7 +1212,7 @@ export const GROCERIES_PRODUCTS = [
 // 10. JEWELLERY DATA (TANISHQ STYLE)
 // ==========================================
 export const JEWELLERY_CATEGORIES = [
-  { id: 'all', name: 'All Jewellery', icon: '✨' },
+  { id: 'all', name: 'All Jewellery', icon: '💎' },
   { id: 'rings', name: 'Finger Rings', icon: '💍' },
   { id: 'necklaces', name: 'Necklaces & Chokers', icon: '📿' },
   { id: 'earrings', name: 'Earrings & Jhumkas', icon: '💎' },

@@ -30,7 +30,7 @@ export default defineConfig({
             children: JSON.stringify({
               '@context': 'https://schema.org',
               '@type': 'WebSite',
-              name: 'EdgeMart AI',
+              name: 'EdgeMart',
               url: homepage,
             }),
             injectTo: 'head',

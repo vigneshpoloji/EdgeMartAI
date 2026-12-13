@@ -15,7 +15,7 @@ export default function AccountBar({ department }) {
     <header className="em-shopping-bar" data-department={department}>
       <a className="em-shopping-brand" href="/landing.html">
         <img src="/logo.svg" width="32" height="32" alt=""/>
-        <span>EdgeMart <b>AI</b></span>
+        <span>EdgeMart</span>
       </a>
       <nav className="em-shopping-actions" aria-label="Shopping dashboard">
         <label className="em-shopping-department">

@@ -93,7 +93,7 @@ export default function SellerWorkspace({ department: dept, navigate, Overview }
     <aside className="em-seller-sidebar">
       <a className="em-seller-brand" href="/landing.html">
         <img src="/logo.svg" alt="" width="33" height="33"/>
-        <span>EdgeMart AI<small>Seller Studio</small></span>
+        <span>EdgeMart<small>Seller Studio</small></span>
       </a>
       <label className="em-studio-department">
         <span>Department</span>

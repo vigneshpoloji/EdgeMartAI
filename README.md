@@ -1,4 +1,4 @@
-# EdgeMart AI
+# EdgeMart
 
 React/Vite frontend, Spring Boot backend and MongoDB Atlas. Node.js runs the frontend tools; the current backend is Java.
 
