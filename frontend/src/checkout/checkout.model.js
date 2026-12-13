@@ -8,8 +8,10 @@ export const METHODS = [
   { id: 'wallet', name: 'Wallet', detail: 'Choose an eligible wallet', icon: 'wallet' },
   { id: 'emi', name: 'EMI', detail: 'Provider eligibility, interest & fees apply', icon: 'calendar' },
   { id: 'paylater', name: 'Pay later', detail: 'Subject to provider approval and terms', icon: 'clock' },
+  { id: 'upi_on_delivery', name: 'UPI at delivery', detail: 'Pay the store with PhonePe, Google Pay or another UPI app at your doorstep', icon: 'phone' },
   { id: 'cod', name: 'Cash on delivery', detail: 'Pay at delivery when offered by the retailer', icon: 'truck' }
 ];
+export const isUpiAtDelivery = order => ['upi_due', 'paid_upi_delivery'].includes(order?.paymentStatus);
 export const DEPARTMENTS = ['electronics', 'fruits', 'vegetables', 'jewellery', 'meat', 'pharmacy', 'groceries', 'books', 'food', 'plants'];
 export const money = paise => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(paise / 100);
 export function normalizeLines(lines) {

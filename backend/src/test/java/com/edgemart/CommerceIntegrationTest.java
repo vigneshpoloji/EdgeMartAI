@@ -370,6 +370,90 @@ class CommerceIntegrationTest {
     assertEquals(401, buyer.call("GET", "/api/orders", null));
   }
 
+  @Test
+  void upiAtDeliveryRequiresAnOptedInStoreAndItsManualConfirmation() throws Exception {
+    Client seller = new Client(), buyer = new Client(), other = new Client(), driver = new Client();
+    seller.account("upi-seller@example.test");
+    buyer.account("upi-buyer@example.test");
+    other.account("upi-other@example.test");
+    driver.account("upi-driver@example.test");
+    var profile = new LinkedHashMap<String, Object>(Map.of(
+        "name", "UPI Seller", "store", "UPI Fruit Shop", "city", "Chennai", "department", "fruits",
+        "location", Map.of("lat", 13.0827, "lng", 80.2707)));
+    assertEquals(200, seller.call("POST", "/api/seller/profile", profile));
+    assertEquals(200, other.call("POST", "/api/seller/profile", profile));
+    assertEquals(200, seller.call("POST", "/api/seller/products",
+        Map.of("department", "fruits", "values", product("UPI Fruit Box", 4))));
+    String productId = seller.value.get("product").get("id").asText();
+    var values = order(productId, "upi-delivery-order", 1);
+    values.put("payment", Map.of("method", "upi_on_delivery", "id", "untrusted@bank"));
+    assertEquals(409, buyer.call("POST", "/api/orders", values));
+    assertEquals(4, mongo.findById(productId, Product.class).getStock());
+
+    profile.put("deliveryUpiId", "not-a-upi-id");
+    assertEquals(400, seller.call("POST", "/api/seller/profile", profile));
+    profile.put("deliveryUpiId", "store@bank");
+    assertEquals(200, seller.call("POST", "/api/seller/profile", profile));
+    assertEquals(200, buyer.call("GET", "/api/catalogue", null));
+    assertTrue(buyer.value.get("profiles").toString().contains("\"upiOnDelivery\":true"));
+    assertFalse(buyer.value.toString().contains("store@bank"));
+
+    assertEquals(200, buyer.call("POST", "/api/orders", values));
+    String firstId = buyer.value.at("/order/id").asText();
+    assertEquals("upi_due", buyer.value.at("/order/paymentStatus").asText());
+    assertEquals(29850, buyer.value.at("/order/amount/total").asInt());
+    assertFalse(buyer.value.toString().contains("store@bank"));
+    assertEquals(200, buyer.call("POST", "/api/orders", values));
+    assertEquals(firstId, buyer.value.at("/order/id").asText());
+
+    String confirmPath = "/api/seller/orders/" + firstId + "/confirm-upi";
+    var credit = Map.of("reference", "633700001234", "creditConfirmed", true);
+    assertEquals(409, seller.call("POST", confirmPath, credit));
+    assertEquals(200, buyer.call("GET", "/api/orders/" + firstId + "/tracking", null));
+    assertFalse(buyer.value.has("upiId"));
+
+    mongo.updateFirst(Query.query(where("email").is("upi-driver@example.test")),
+        new Update().set("role", "driver"), Account.class);
+    advanceUpiDelivery(seller, driver, firstId);
+    assertEquals(200, buyer.call("GET", "/api/orders/" + firstId + "/tracking", null));
+    assertEquals("store@bank", buyer.value.get("upiId").asText());
+    assertEquals(404, other.call("GET", "/api/orders/" + firstId + "/tracking", null));
+    assertEquals(404, other.call("POST", confirmPath, credit));
+    String completePath = "/api/driver/orders/" + firstId + "/complete";
+    assertEquals(409, driver.call("POST", completePath, Map.of("cashCollected", true)));
+    assertEquals("UPI_AWAITING_SELLER", driver.value.get("code").asText());
+    assertEquals(400, seller.call("POST", confirmPath, Map.of("reference", "633700001234")));
+    assertEquals(200, seller.call("POST", confirmPath, credit));
+    assertEquals("paid_upi_delivery", seller.value.at("/order/paymentStatus").asText());
+
+    values.put("idempotencyKey", "second-upi-order");
+    assertEquals(200, buyer.call("POST", "/api/orders", values));
+    String secondId = buyer.value.at("/order/id").asText();
+    advanceUpiDelivery(seller, driver, secondId);
+    assertEquals(409, seller.call("POST", "/api/seller/orders/" + secondId + "/confirm-upi", credit));
+    assertEquals("UPI_REFERENCE_USED", seller.value.get("code").asText());
+    assertEquals(200, driver.call("POST", completePath, Map.of("cashCollected", false)));
+    assertEquals("paid_upi_delivery", driver.value.at("/order/paymentStatus").asText());
+    assertEquals("delivered", driver.value.at("/order/status").asText());
+    assertEquals(200, seller.call("POST", confirmPath, credit));
+    assertEquals(200, buyer.call("GET", "/api/orders/" + firstId + "/tracking", null));
+    assertFalse(buyer.value.has("upiId"));
+
+    profile.put("deliveryUpiId", "");
+    assertEquals(200, seller.call("POST", "/api/seller/profile", profile));
+    values.put("idempotencyKey", "disabled-upi-order");
+    assertEquals(409, buyer.call("POST", "/api/orders", values));
+    assertEquals(200, buyer.call("GET", "/api/orders/" + secondId + "/tracking", null));
+    assertEquals("store@bank", buyer.value.get("upiId").asText());
+  }
+
+  private void advanceUpiDelivery(Client seller, Client driver, String id) throws Exception {
+    String statusPath = "/api/seller/orders/" + id + "/status";
+    assertEquals(200, seller.call("POST", statusPath, Map.of("status", "preparing")));
+    assertEquals(200, seller.call("POST", statusPath, Map.of("status", "ready")));
+    assertEquals(200, driver.call("POST", "/api/driver/orders/" + id + "/claim", Map.of()));
+  }
+
   @BeforeEach
   void cleanIsolatedRecords() {
     cleanup(mongo);

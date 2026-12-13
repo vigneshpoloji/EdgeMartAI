@@ -33,7 +33,8 @@ export function SellerProvider({children}) {
     saveProduct:async(values,department,id)=>liveBackend?commit('/api/seller/products',{values,department,id}):repository.saveProduct(values,department,id),
     deleteProduct:async id=>liveBackend?commit(`/api/seller/products/${encodeURIComponent(id)}`,undefined,'DELETE'):repository.deleteProduct(id),
     settings:async values=>liveBackend?completeSignup(values):repository.settings(values),
-    orderStatus:async(id,status)=>commit(`/api/seller/orders/${encodeURIComponent(id)}/status`,{status})
+    orderStatus:async(id,status)=>commit(`/api/seller/orders/${encodeURIComponent(id)}/status`,{status}),
+    confirmUpi: (id, values) => commit(`/api/seller/orders/${encodeURIComponent(id)}/confirm-upi`, values)
   }}>{children}</Context.Provider>;
 }
 export const useSeller=()=>{const value=useContext(Context);if(!value)throw new Error('SellerProvider is required');return value;};

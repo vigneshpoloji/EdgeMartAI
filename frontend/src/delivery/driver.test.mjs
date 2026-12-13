@@ -11,8 +11,8 @@ test('maps use only real valid coordinates and reject missing or malformed readi
   assert.match(urls.open,/mlat=13\.0827/);
 });
 test('cash to collect includes only the assigned active orders shown in the queue',()=>{
-  const stats=driverStats([{status:'ready'},{status:'out_for_delivery',amount:{total:24800}},{status:'delivered',amount:{total:40000}}]);
-  assert.deepEqual(stats,{ready:1,active:1,completed:1,cashDue:24800});
+  const stats=driverStats([{status:'ready'},{status:'out_for_delivery',amount:{total:24800}},{status:'out_for_delivery',paymentStatus:'upi_due',amount:{total:13500}},{status:'out_for_delivery',paymentStatus:'paid_upi_delivery',amount:{total:16700}},{status:'delivered',amount:{total:40000}}]);
+  assert.deepEqual(stats,{ready:1,active:3,completed:1,cashDue:24800});
 });
 test('pickup and delivery API results immediately replace the card without duplicate orders',()=>{
   const orders=[{id:'one',status:'ready',store:{name:'A store'}},{id:'two',status:'ready'}];

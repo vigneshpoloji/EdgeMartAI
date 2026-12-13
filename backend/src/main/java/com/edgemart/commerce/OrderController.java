@@ -48,6 +48,12 @@ public class OrderController {
         orders.status(accounts.current(req), id, Inputs.required(v, "status", 5, 30)));
   }
 
+  @PostMapping("/api/seller/orders/{id}/confirm-upi")
+  Map<String, Object> confirmUpi(
+      @PathVariable String id, @RequestBody Map<String, Object> values, HttpServletRequest request) {
+    return Map.of("order", orders.confirmUpi(accounts.current(request), id, values));
+  }
+
   @GetMapping("/api/driver/orders")
   Map<String, Object> driver(HttpServletRequest req) {
     return Map.of("orders", orders.driverOrders(accounts.currentDriver(req)));

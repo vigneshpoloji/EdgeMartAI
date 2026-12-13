@@ -11,4 +11,5 @@ public class SellerProfile {
   @JsonIgnore public String accountId;
   public String email, name, store, city, phone, description, defaultDepartment;
   public Map<String, Double> location;
+  public String deliveryUpiId;
 }

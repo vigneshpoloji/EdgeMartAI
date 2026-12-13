@@ -1,4 +1,5 @@
 import {validateLocation} from './location.model.js';
+import {isUpiAtDelivery} from '../checkout/checkout.model.js';
 
 export const DRIVER_VIEWS = [
   ['all','All deliveries'],['ready','Pickup queue'],['out_for_delivery','On the road'],['delivered','Completed']
@@ -18,7 +19,7 @@ export function mapUrls(point) {
 }
 export function driverStats(orders) {
   return {ready:orders.filter(o=>o.status==='ready').length,active:orders.filter(o=>o.status==='out_for_delivery').length,completed:orders.filter(o=>o.status==='delivered').length,
-    cashDue:orders.filter(o=>o.status==='out_for_delivery').reduce((sum,o)=>sum+(o.amount?.total||0),0)};
+    cashDue:orders.filter(o=>o.status==='out_for_delivery'&&!isUpiAtDelivery(o)).reduce((sum,o)=>sum+(o.amount?.total||0),0)};
 }
 export function mergeDriverOrder(orders,order) {
   if(!order?.id||!['ready','out_for_delivery','delivered'].includes(order.status))throw new Error('Refresh your deliveries to confirm the order status.');

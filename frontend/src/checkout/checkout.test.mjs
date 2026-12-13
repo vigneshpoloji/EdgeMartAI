@@ -50,7 +50,7 @@ test('delivery date and Rx review acknowledgement cannot be bypassed at save', (
   assert.equal(validateDelivery({...preferences,rxAcknowledged:true},rx),'');
 });
 test('all seven selected methods save unambiguously unpaid preview orders', () => {
-  assert.equal(METHODS.length,7);
+  assert.ok(METHODS.some(method => method.id === 'upi_on_delivery'));
   for (const method of METHODS) { const saved = order(method.id); assert.equal(saved.status,'preview'); assert.equal(saved.paymentStatus,'not_paid'); assert.equal(saved.payment.method,method.id); }
   assert.throws(()=>order('invalid'));
   assert.throws(()=>createPreviewOrder({id:'bad',lines,address:{...address,phone:''},preferences,payment:{method:'upi'}}));

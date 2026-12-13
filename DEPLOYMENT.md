@@ -6,7 +6,7 @@ Free Render is suitable for a public demo/pilot: it sleeps after 15 minutes with
 
 ## Step 1 — Confirm email locally
 
-Complete [contact email setup](backend/CONTACT_EMAIL_SETUP.md) and confirm a message arrives in Gmail. Verify buyer purchase, seller preparation and driver pickup/delivery locally as well. Payments currently use cash on delivery.
+Complete [contact email setup](backend/CONTACT_EMAIL_SETUP.md) and confirm a message arrives in Gmail. Verify buyer purchase, seller preparation and driver pickup/delivery locally as well. Buyers pay at delivery by cash or, when the store enables it, by UPI with manual seller confirmation.
 
 ## Step 2 — Upload source to a private GitHub repository
 

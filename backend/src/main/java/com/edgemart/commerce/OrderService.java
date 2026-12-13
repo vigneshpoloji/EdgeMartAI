@@ -5,6 +5,7 @@ import static org.springframework.data.mongodb.core.query.Criteria.where;
 import com.edgemart.model.Product;
 import java.time.*;
 import java.util.*;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.*;
 import org.springframework.stereotype.Service;
@@ -14,6 +15,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class OrderService {
   private final MongoTemplate mongo;
   private final MarketplaceService market;
+  private static final String UPI_ON_DELIVERY = "upi_on_delivery";
+  private static final String UPI_DUE = "upi_due";
+  private static final String UPI_PAID = "paid_upi_delivery";
   private static final Map<String, Long> POTS =
       Map.of(
           "nursery", 0L, "pot_terracotta", 18000L, "pot_ceramic", 25000L, "pot_selfwater", 32000L);
@@ -62,8 +66,9 @@ public class OrderService {
     Map<String, Object> address = address(Inputs.map(v.get("address"))),
         prefs = preferences(Inputs.map(v.get("preferences"))),
         pay = Inputs.map(v.get("payment"));
-    if (!"cod".equals(pay.get("method")))
-      throw new ApiException(400, "PAYMENT_UNAVAILABLE", "Only cash on delivery is connected.");
+    boolean upi = UPI_ON_DELIVERY.equals(pay.get("method"));
+    if (!upi && !"cod".equals(pay.get("method")))
+      throw new ApiException(400, "PAYMENT_UNAVAILABLE", "Choose a payment method offered at delivery.");
     List<Map<String, Object>> lines = new ArrayList<>();
     Map<String, Integer> quantities = new LinkedHashMap<>();
     Map<String, Product> products = new LinkedHashMap<>();
@@ -118,6 +123,8 @@ public class OrderService {
           409,
           "STORE_UNAVAILABLE",
           "This product needs a registered seller store before it can be ordered.");
+    if (upi && (seller.deliveryUpiId == null || seller.deliveryUpiId.isBlank()))
+      throw new ApiException(409, "PAYMENT_UNAVAILABLE", "This store does not offer UPI at delivery. Choose cash on delivery.");
     if (Set.of("food", "fruits").contains(d)
         && (seller.location == null || Inputs.distance(location, seller.location) > market.radius))
       throw new ApiException(
@@ -165,12 +172,13 @@ public class OrderService {
     o.department = d;
     o.date = Instant.now().toString();
     o.status = "confirmed";
-    o.paymentStatus = "cash_due";
+    o.paymentStatus = upi ? UPI_DUE : "cash_due";
+    o.deliveryUpiId = upi ? seller.deliveryUpiId : null;
     o.items = lines;
     o.subtotal = subtotal;
     o.address = address;
     o.preferences = prefs;
-    o.payment = Map.of("method", "cod", "preference", "");
+    o.payment = Map.of("method", upi ? UPI_ON_DELIVERY : "cod", "preference", "");
     o.coupon = coupon;
     o.amount =
         Map.of(
@@ -365,6 +373,8 @@ public class OrderService {
     CommerceOrder o = buyer(a, id);
     Map<String, Object> r = new LinkedHashMap<>();
     r.put("order", o);
+    if ("out_for_delivery".equals(o.status) && UPI_DUE.equals(o.paymentStatus) && o.deliveryUpiId != null)
+      r.put("upiId", o.deliveryUpiId);
     Account driver = o.driverId == null ? null : mongo.findById(o.driverId, Account.class);
     r.put("driver", driver == null ? null : Map.of("name", driver.name));
     Map<String, Object> location =
@@ -499,28 +509,55 @@ public class OrderService {
           403, "FORBIDDEN", "You can only share location for your active delivery.");
   }
 
+  public CommerceOrder confirmUpi(Account account, String id, Map<String, Object> values) {
+    SellerProfile seller = market.seller(account);
+    CommerceOrder order = require(id);
+    if (!seller.id.equals(order.sellerId)) throw ApiException.missing();
+    String reference = Inputs.required(values, "reference", 12, 12);
+    if (!reference.matches("[0-9]{12}") || !Boolean.TRUE.equals(values.get("creditConfirmed")))
+      throw ApiException.bad("Confirm the bank credit and enter its 12-digit UPI reference.");
+    if (UPI_PAID.equals(order.paymentStatus) && reference.equals(order.deliveryUpiReference)) return order;
+    if (!"out_for_delivery".equals(order.status) || !UPI_DUE.equals(order.paymentStatus))
+      throw new ApiException(409, "PAYMENT_UNAVAILABLE", "This order is not awaiting a UPI payment at delivery.");
+
+    Query awaitingPayment = Query.query(where("_id").is(id).and("sellerId").is(seller.id)
+        .and("status").is("out_for_delivery").and("paymentStatus").is(UPI_DUE));
+    Update paid = new Update().set("paymentStatus", UPI_PAID).set("deliveryUpiReference", reference)
+        .push("events", Map.of("status", UPI_PAID, "created_at", Instant.now().toString()));
+    try {
+      if (mongo.updateFirst(awaitingPayment, paid, CommerceOrder.class).getModifiedCount() == 1)
+        return require(id);
+    } catch (DuplicateKeyException e) {
+      throw new ApiException(409, "UPI_REFERENCE_USED", "This UPI reference is already recorded for another order.");
+    }
+    CommerceOrder current = require(id);
+    if (UPI_PAID.equals(current.paymentStatus) && reference.equals(current.deliveryUpiReference)) return current;
+    throw new ApiException(409, "ORDER_CHANGED", "The payment status changed. Refresh the order.");
+  }
+
   public CommerceOrder complete(Account a, String id, Map<String, Object> v) {
     driver(a);
-    if (!Boolean.TRUE.equals(v.get("cashCollected")))
-      throw ApiException.bad("Confirm cash collection before completing delivery.");
     CommerceOrder order = require(id);
     if (!a.id.equals(order.driverId))
       throw new ApiException(403, "FORBIDDEN", "Only the assigned driver can complete this delivery.");
-    if ("delivered".equals(order.status) && "paid_cash".equals(order.paymentStatus)) return order;
+    boolean upi = order.payment != null && UPI_ON_DELIVERY.equals(order.payment.get("method"));
+    String paidStatus = upi ? UPI_PAID : "paid_cash";
+    if (!upi && !Boolean.TRUE.equals(v.get("cashCollected")))
+      throw ApiException.bad("Confirm cash collection before completing delivery.");
+    if ("delivered".equals(order.status) && paidStatus.equals(order.paymentStatus)) return order;
     if (!"out_for_delivery".equals(order.status))
       throw new ApiException(409, "ORDER_CHANGED", "This order is not out for delivery.");
+    if (upi && !UPI_PAID.equals(order.paymentStatus))
+      throw new ApiException(409, "UPI_AWAITING_SELLER", "Wait for the seller to confirm the UPI payment.");
+    Criteria activeDelivery = where("_id").is(id).and("driverId").is(a.id)
+        .and("status").is("out_for_delivery");
+    if (upi) activeDelivery.and("paymentStatus").is(UPI_PAID);
     if (mongo
             .updateFirst(
-                Query.query(
-                    where("_id")
-                        .is(id)
-                        .and("driverId")
-                        .is(a.id)
-                        .and("status")
-                        .is("out_for_delivery")),
+                Query.query(activeDelivery),
                 new Update()
                     .set("status", "delivered")
-                    .set("paymentStatus", "paid_cash")
+                    .set("paymentStatus", paidStatus)
                     .unset("driverLocation")
                     .push(
                         "events",

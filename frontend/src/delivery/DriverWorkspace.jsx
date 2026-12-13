@@ -2,6 +2,7 @@ import React,{useState,useEffect} from 'react';
 import {ArrowUpRight,Check,CheckCircle2,Clock,MapPin,Navigation,Package,Phone,RefreshCw,Route,ShieldCheck,Truck,UserRound,Wallet,LogOut,CalendarDays,Radio,Mail,Search,Store} from 'lucide-react';
 import {DRIVER_VIEWS,driverStatus,driverMoney,indianDate,mapUrls,driverStats,completedAt} from './driver.model.js';
 import './driver.css';
+import { isUpiAtDelivery } from '../checkout/checkout.model';
 import ProfileMenu from '../authentication/ProfileMenu';
 
 function DeliveryMap({order,point,sharing,mapView,setMapView}) {
@@ -23,7 +24,7 @@ function DeliveryMap({order,point,sharing,mapView,setMapView}) {
 }
 
 export default function DriverWorkspace({user,available=true,availabilityPending=false,onAvailability,onProfile,orders,loading,refreshing,lastSync,error,notice,selectedId,onSelect,filter,onFilter,onRefresh,onSignout,pendingId,onClaim,onComplete,sharingId,onShare,onStop,points}) {
-  const [query,setQuery]=useState(''),[mapView,setMapView]=useState('pickup'),[cash,setCash]=useState({});
+  const [query,setQuery]=useState(''),[mapView,setMapView]=useState('pickup'),[confirmed, setConfirmed] = useState({});
   const stats=driverStats(orders);
   const visible=orders.filter(o=>(filter==='all'||o.status===filter)&&`${o.id} ${o.store?.name||''} ${o.address?.name||''} ${o.items.map(item=>item.name).join(' ')}`.toLowerCase().includes(query.toLowerCase()));
   const selected=visible.find(o=>o.id===selectedId)||visible[0];
@@ -32,6 +33,10 @@ export default function DriverWorkspace({user,available=true,availabilityPending
   const active=selected?.status==='out_for_delivery',done=selected?.status==='delivered',assigned=active||done;
   const choose=id=>{const order=orders.find(o=>o.id===id);onSelect(id);setMapView(order?.status==='ready'?'pickup':'delivery');};
   const plan=selected?.preferences||{};
+  const upi = isUpiAtDelivery(selected);
+  const upiConfirmed = selected?.paymentStatus === 'paid_upi_delivery';
+  const collectionStatus = upi ? (upiConfirmed ? 'UPI payment confirmed by store' : 'Awaiting store confirmation')
+    : done ? 'Cash payment recorded' : 'Collect cash on delivery';
   return <div className="driver-shell">
     <header className="driver-topbar"><a className="driver-brand" href="/delivery"><img src="/logo.svg" alt=""/><span>EdgeMart<small>DELIVERY PARTNER</small></span></a><div className="driver-top-actions"><button className={`driver-availability ${available?"":"is-offline"}`} disabled={availabilityPending} onClick={onAvailability}>{availabilityPending?"Updating…":available?"Online · go offline":"Offline · go online"}</button><span className="driver-connection"><span/>{lastSync?'Connected':'Connecting'}</span><ProfileMenu user={user} onProfile={onProfile} onLogout={onSignout} loginUrl="/delivery/login" signupUrl="/delivery/signup"/></div></header>
     <main className="driver-main">
@@ -50,14 +55,22 @@ export default function DriverWorkspace({user,available=true,availabilityPending
             <div className="driver-plan-grid"><div><CalendarDays size={17}/><span>{done?'Delivered on':'Preferred delivery date'}<strong>{indianDate(done?completedAt(selected):plan.date,done)}</strong></span></div><div><Clock size={17}/><span>Delivery preference<strong>{plan.delivery==='express'?'Express':'Standard'} · {plan.slot||'Any time'}</strong></span></div></div>
             {assigned?<div className="driver-buyer"><div className="driver-detail-label"><UserRound size={16}/>Customer & delivery address</div><p>{selected.address?.street}{selected.address?.area&&`, ${selected.address.area}`}<br/>{selected.address?.city}, {selected.address?.state} {selected.address?.pin}</p><div className="driver-contact-links">{selected.address?.phone&&<a href={`tel:${selected.address.phone}`}><Phone size={15}/>{selected.address.phone}</a>}{selected.address?.email&&<a href={`mailto:${selected.address.email}`}><Mail size={15}/>{selected.address.email}</a>}</div>{selected.address?.instructions&&<p className="driver-instructions"><strong>Delivery instructions</strong>{selected.address.instructions}</p>}</div>:<div className="driver-buyer"><div className="driver-detail-label"><Store size={16}/>Pickup store</div><p>{selected.store?.name}</p><small>Customer contact details appear after you accept this pickup.</small></div>}
             <div className="driver-item-list">{selected.items.map((item,index)=><div key={`${item.id}-${index}`}><span className="driver-item-quantity">{item.quantity}×</span><div><strong>{item.name}</strong><small>{item.variant||'Standard unit'}</small></div><span>{driverMoney(item.unitPaise*item.quantity)}</span></div>)}</div>
-            {assigned&&<div className={`driver-cash ${done?'is-paid':''}`}><Wallet size={22}/><div><span>{done?'Cash payment recorded':'Collect cash on delivery'}</span><strong>{driverMoney(selected.amount?.total)}</strong></div>{done&&<CheckCircle2 size={21}/>}</div>}
+            {assigned&&<div className={`driver-cash ${done?'is-paid':''}`}><Wallet size={22}/><div><span>{collectionStatus}</span><strong>{driverMoney(selected.amount?.total)}</strong></div>{done&&<CheckCircle2 size={21}/>}</div>}
             {selected.status==='ready'&&<div className="driver-action-panel">{selected.deliveryLocationRequired&&<p>The buyer needs to save their delivery location in My orders before you can accept pickup.</p>}<button className="driver-primary" disabled={selected.deliveryLocationRequired||Boolean(pendingId)} onClick={()=>onClaim(selected)}><Package size={17}/>{pendingId===selected.id?'Accepting pickup…':selected.deliveryLocationRequired?'Waiting for buyer location':'Accept pickup'}<ArrowUpRight size={17}/></button></div>}
-            {active&&<div className="driver-action-panel"><button className="driver-secondary" onClick={()=>{if(sharingId===selected.id)onStop();else{setMapView('live');onShare(selected.id);}}}><Radio size={17}/>{sharingId===selected.id?'Stop location sharing':'Share live location'}</button><p className="driver-gps-help">Keep this page open while sharing GPS. The buyer sees your latest device location.</p><form onSubmit={e=>{e.preventDefault();onComplete(selected,Boolean(cash[selected.id]));}}><label className="driver-cash-check"><input type="checkbox" checked={Boolean(cash[selected.id])} onChange={e=>setCash({...cash,[selected.id]:e.target.checked})}/><span>I delivered the order and collected {driverMoney(selected.amount?.total)} in cash.</span></label><button className="driver-primary" disabled={!cash[selected.id]||Boolean(pendingId)}><Check size={17}/>{pendingId===selected.id?'Completing delivery…':'Confirm delivery'}</button></form></div>}
+            {active&&<div className="driver-action-panel"><button className="driver-secondary" onClick={()=>{if(sharingId===selected.id)onStop();else{setMapView('live');onShare(selected.id);}}}><Radio size={17}/>{sharingId===selected.id?'Stop location sharing':'Share live location'}</button><p className="driver-gps-help">Keep this page open while sharing GPS. The buyer sees your latest device location.</p><form onSubmit={event => {
+              event.preventDefault();
+              if (confirmed[selected.id] && (!upi || upiConfirmed)) onComplete(selected, !upi);
+            }}>
+              {upi && !upiConfirmed && <p>Ask the customer to open My orders for the store’s UPI ID. The store must confirm payment before you can complete delivery.</p>}
+              <label className="driver-cash-check"><input type="checkbox" checked={Boolean(confirmed[selected.id])}
+                onChange={event => setConfirmed({ ...confirmed, [selected.id]: event.target.checked })} />
+                <span>{upi ? 'I handed the order to the customer.' : `I delivered the order and collected ${driverMoney(selected.amount?.total)} in cash.`}</span>
+              </label><button className="driver-primary" disabled={!confirmed[selected.id] || (upi && !upiConfirmed) || Boolean(pendingId)}><Check size={17}/>{pendingId===selected.id?'Completing delivery…':'Confirm delivery'}</button></form></div>}
             {done&&<div className="driver-completed"><CheckCircle2 size={20}/><span>Delivery completed. Live location sharing has stopped.</span></div>}
           </section>:<section className="driver-detail-card driver-empty"><Route size={32}/><h3>A clear route starts here.</h3><p>Select a pickup or active delivery to see its details.</p></section>}
         </div>
       </div>
-      <footer className="driver-page-footer"><span>EdgeMart delivery partner</span><span>Device GPS · Cash on delivery · Secure account access</span></footer>
+      <footer className="driver-page-footer"><span>EdgeMart delivery partner</span><span>Device GPS · Pay on delivery · Secure account access</span></footer>
     </main>
   </div>;
 }

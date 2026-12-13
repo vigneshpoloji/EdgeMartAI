@@ -49,6 +49,12 @@ public class MarketplaceService {
       throw ApiException.bad("Enter a valid Indian mobile number.");
     p.description = Inputs.text(v, "description", 500);
     if (fresh) p.defaultDepartment = Inputs.department(Inputs.required(v, "department", 3, 30));
+    if (v.containsKey("deliveryUpiId")) {
+      String upiId = Inputs.text(v, "deliveryUpiId", 100).toLowerCase(Locale.ROOT);
+      if (!upiId.isBlank() && !upiId.matches("[a-z0-9][a-z0-9._-]{1,79}@[a-z0-9][a-z0-9.-]{1,19}"))
+        throw ApiException.bad("Enter a valid UPI ID for your store or leave it blank.");
+      p.deliveryUpiId = upiId.isBlank() ? null : upiId;
+    }
     if (v.containsKey("location")) p.location = Inputs.location(v.get("location"), false);
     SellerProfile saved=mongo.save(p);
     importExisting(a,saved);
@@ -120,6 +126,7 @@ public class MarketplaceService {
                   r.put("store", p.store);
                   r.put("city", p.city);
                   r.put("location", p.location);
+                  r.put("upiOnDelivery", p.deliveryUpiId != null && !p.deliveryUpiId.isBlank());
                   return r;
                 })
             .toList();
