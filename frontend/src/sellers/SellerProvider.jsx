@@ -17,7 +17,8 @@ export function SellerProvider({children}) {
     try{
       const next = await loadSellerState(backend, currentUser);
       if (current === revision.current) {
-        setState(old => JSON.stringify(old) === JSON.stringify(next) ? old : next);
+        const loaded = { ...next, catalogueLoaded: true };
+        setState(old => JSON.stringify(old) === JSON.stringify(loaded) ? old : loaded);
       }
     } catch (error) {
       if (current !== revision.current) return;

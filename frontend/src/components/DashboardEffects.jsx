@@ -12,7 +12,7 @@ export default function DashboardEffects({ children, department, seller=false })
     surface.current.style.removeProperty('--cursor-colour');
   };
   const move = event => {
-    if (event.pointerType !== 'mouse') return;
+    if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const element = surface.current, { left, width } = element.getBoundingClientRect();
     const colour = cursorColour(event.clientX, left, width);
     cancelAnimationFrame(frame.current);
@@ -22,5 +22,5 @@ export default function DashboardEffects({ children, department, seller=false })
       element.setAttribute('data-cursor-colour', colour.name);
     });
   };
-  return <div ref={surface} className="em-cursor-shell" onPointerMove={move} onPointerLeave={clear}>{children}<Chatbot department={department} seller={seller}/></div>;
+  return <div ref={surface} className="em-cursor-shell" onPointerMove={seller ? undefined : move} onPointerLeave={seller ? undefined : clear}>{children}<Chatbot department={department} seller={seller}/></div>;
 }

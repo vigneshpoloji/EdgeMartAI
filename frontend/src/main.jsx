@@ -72,7 +72,7 @@ function App() {
     setRoute(readRoute());
   }} />;
   if(liveBackend && catalogue.loading) return <AuthLoading dashboard/>;
-  if(liveBackend && catalogue.error) return <main className="em-nearby-empty"><p role="alert">{catalogue.error}</p><button onClick={()=>catalogue.refresh()}>Retry loading products</button></main>;
+
   const listings = liveBackend ? marketplaceListings(catalogue.products, catalogue.profiles, route.department) : [];
   const hasSampleListings = listings.some(product => product.sampleListing);
   const emptyCatalogue = liveBackend && !listings.some(product => {
@@ -81,7 +81,29 @@ function App() {
     return location && pickup && distanceKm(location, pickup) <= (catalogue.radiusKm || 5);
   });
   const Dashboard = dashboards[route.department];
-  return <DashboardEffects key={route.department} department={route.department}><AccountBar /><OrderHistory />{liveBackend && ['food','fruits'].includes(route.department) && <NearbyDelivery department={route.department}/> }<DashboardBoundary key={route.department}>{hasSampleListings && <CatalogueNotice sample/>}{emptyCatalogue&&<CatalogueNotice department={route.department} location={location} radius={catalogue.radiusKm||5}/>}<Suspense fallback={<AuthLoading dashboard />}><Dashboard onBackToLanding={() => window.location.replace('/landing.html')} /></Suspense></DashboardBoundary></DashboardEffects>;
+  const catalogueUnavailable = liveBackend && catalogue.error && !catalogue.catalogueLoaded;
+
+  return (
+    <DashboardEffects key={route.department} department={route.department}>
+      <AccountBar department={route.department}/>
+      <OrderHistory/>
+      {liveBackend && catalogue.error && <CatalogueNotice
+        error={catalogue.error}
+        showingCatalogue={catalogue.catalogueLoaded}
+        onRetry={() => catalogue.refresh()}
+      />}
+      {!catalogueUnavailable && <>
+        {liveBackend && ['food', 'fruits'].includes(route.department) && <NearbyDelivery department={route.department}/>}
+        <DashboardBoundary>
+          {hasSampleListings && <CatalogueNotice sample/>}
+          {emptyCatalogue && <CatalogueNotice department={route.department} location={location} radius={catalogue.radiusKm || 5}/>}
+          <Suspense fallback={<AuthLoading dashboard/>}>
+            <Dashboard onBackToLanding={() => window.location.replace('/landing.html')}/>
+          </Suspense>
+        </DashboardBoundary>
+      </>}
+    </DashboardEffects>
+  );
 }
 const deliveryRoute=window.location.pathname==='/delivery'||window.location.pathname.startsWith('/delivery/')||new URLSearchParams(window.location.search).get('driver')==='1';
 ReactDOM.createRoot(document.getElementById('root')).render(<React.StrictMode>{deliveryRoute?<Suspense fallback={<AuthLoading/>}><DriverDashboard/></Suspense>:<AuthProvider><LocationProvider><SellerProvider><CheckoutProvider><App /></CheckoutProvider></SellerProvider></LocationProvider></AuthProvider>}</React.StrictMode>);

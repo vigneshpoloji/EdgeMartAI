@@ -1,1 +1,78 @@
-.em-catalogue-notice{display:flex;align-items:center;gap:15px;max-width:1250px;margin:18px auto;padding:18px 22px;background:#f8faf3;border:1px solid #dde5d3;border-radius:14px;color:#52674b;font:inherit}.em-catalogue-notice>svg{flex-shrink:0}.em-catalogue-notice>div{flex:1}.em-catalogue-notice strong{font-size:14px;display:block;font-weight:650}.em-catalogue-notice p{font-size:11px;line-height:1.7;margin:6px 0 0;color:#788372}.em-catalogue-notice a,.em-catalogue-notice button{display:flex;align-items:center;gap:7px;flex-shrink:0;background:#fff;border:1px solid #d6e1ce;border-radius:8px;padding:10px 13px;color:#476540;text-decoration:none;font:inherit;font-size:11px;cursor:pointer}@media(max-width:700px){.em-catalogue-notice{margin:14px 12px;padding:16px;flex-wrap:wrap}.em-catalogue-notice a{margin-left:39px}.em-catalogue-notice strong{font-size:13px}}
+
+.em-catalogue-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 1250px;
+  margin: 12px auto;
+  padding: 8px 14px;
+  border: 1px solid #e3dbee;
+  border-radius: 10px;
+  background: #fcf9ff;
+  color: #423353;
+  font: 500 13px/1.4 system-ui, sans-serif;
+}
+
+.em-catalogue-notice.is-warning {
+  border-color: #e7ca9e;
+  background: #fff8ea;
+  color: #684414;
+}
+
+.em-catalogue-notice > svg {
+  flex: none;
+}
+
+.em-catalogue-notice > div {
+  flex: 1;
+}
+
+.em-catalogue-notice strong {
+  display: block;
+  font-weight: 700;
+}
+
+.em-catalogue-notice p {
+  margin: 2px 0 0;
+  font-size: 12px;
+}
+
+.em-catalogue-notice :is(a, button) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding-inline: 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.em-catalogue-notice :is(a, button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (max-width: 1280px) {
+  .em-catalogue-notice {
+    margin-inline: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .em-catalogue-notice {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+
+  .em-catalogue-notice :is(a, button) {
+    font-size: 11px;
+  }
+}

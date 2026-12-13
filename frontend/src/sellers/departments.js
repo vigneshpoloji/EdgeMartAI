@@ -12,4 +12,5 @@ export const SELLER_DEPARTMENTS = [
 ];
 export const sellerDepartment = id => SELLER_DEPARTMENTS.find(d => d.id === id) || SELLER_DEPARTMENTS[0];
 export const sellerUrl = (department, mode = 'dashboard') => `/?seller=${mode}&department=${sellerDepartment(department).id}`;
+export const needsRestock = product => product.status === 'active' && !product.sampleListing && product.stock <= 5;
 export const sellerMoney = paise => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(paise / 100);

@@ -1,8 +1,8 @@
 import { DepartmentOffers } from '../components/ShoppingBenefits';
 import React, { useState } from 'react';
-import { ArrowUpRight, LayoutDashboard, Package, ShoppingBag, Settings, Plus, Search, Pencil, Trash2, LogOut, Download, Store, ArrowRight, Check, AlertCircle } from 'lucide-react';
+import { ArrowUpRight, LayoutDashboard, Package, ShoppingBag, Settings, Plus, Search, Pencil, Trash2, Download, Store, ArrowRight, Check, AlertCircle } from 'lucide-react';
 import { useSeller } from './SellerProvider';
-import { SELLER_DEPARTMENTS, sellerMoney, sellerUrl } from './departments.js';
+import { SELLER_DEPARTMENTS, needsRestock, sellerMoney, sellerUrl } from './departments.js';
 import ProductEditor, { departmentStyle } from './ProductEditor';
 import ProductImage from './ProductImage';
 import SellerOrders from './SellerOrders';
@@ -10,10 +10,11 @@ import DeliveryPartners from './DeliveryPartners';
 import {useAuth} from '../authentication/AuthProvider';
 import ProfileMenu from '../authentication/ProfileMenu';
 import {LocationPicker} from '../delivery/NearbyDelivery';
+import './studio-layout.css';
 const views = [{ id: 'overview', name: 'Overview', Icon: LayoutDashboard }, { id: 'products', name: 'Products', Icon: Package }, { id: 'orders', name: 'Orders', Icon: ShoppingBag }, { id: 'delivery', name: 'Delivery partners', Icon: Store }, { id: 'settings', name: 'Store settings', Icon: Settings }];
 function StoreSettings() {
   const repo = useSeller(), [values, setValues] = useState(repo.seller), [error, setError] = useState(''), [saved, setSaved] = useState(false);
-  return <section className="em-seller-card em-seller-settings"><h2>Make it yours.</h2><p>Your store identity follows you across all ten departments.</p><form className="em-seller-form" onSubmit={async e => { e.preventDefault(); setError(''); setSaved(false); try { await repo.settings(values); setSaved(true); } catch (err) { setError(err.message); } }}><div className="em-seller-fields">{[['name','Your name'],['store','Store name'],['city','Store city'],['phone','Mobile number (optional)']].map(([key,label]) => <label key={key}>{label}<input name={key} required={key !== 'phone'} minLength={key === 'phone' ? undefined : 2} maxLength={key === 'phone' ? 10 : 100} type={key === 'phone' ? 'tel' : 'text'} pattern={key === 'phone' ? '[6-9][0-9]{9}' : undefined} value={values[key]} onChange={e => { setSaved(false); setValues({ ...values, [key]: e.target.value }); }}/></label>)}<label className="wide">Store email<input value={repo.seller.email} readOnly/></label><label className="wide">About your store<textarea maxLength={500} rows={4} value={values.description} onChange={e => { setSaved(false); setValues({ ...values, description: e.target.value }); }}/></label>{repo.liveBackend && <label className="wide">Store UPI ID for payment at delivery
+  return <section className="em-seller-card em-seller-settings"><h2>Store details</h2><form className="em-seller-form" onSubmit={async e => { e.preventDefault(); setError(''); setSaved(false); try { await repo.settings(values); setSaved(true); } catch (err) { setError(err.message); } }}><div className="em-seller-fields">{[['name','Your name'],['store','Store name'],['city','Store city'],['phone','Mobile number (optional)']].map(([key,label]) => <label key={key}>{label}<input name={key} required={key !== 'phone'} minLength={key === 'phone' ? undefined : 2} maxLength={key === 'phone' ? 10 : 100} type={key === 'phone' ? 'tel' : 'text'} pattern={key === 'phone' ? '[6-9][0-9]{9}' : undefined} value={values[key]} onChange={e => { setSaved(false); setValues({ ...values, [key]: e.target.value }); }}/></label>)}<label className="wide">Store email<input value={repo.seller.email} readOnly/></label><label className="wide">About your store<textarea maxLength={500} rows={4} value={values.description} onChange={e => { setSaved(false); setValues({ ...values, description: e.target.value }); }}/></label>{repo.liveBackend && <label className="wide">Store UPI ID for payment at delivery
     <input name="deliveryUpiId" value={values.deliveryUpiId ?? ''} maxLength={100} autoCapitalize="none"
       spellCheck={false} placeholder="store@bank" onChange={event => {
         setSaved(false);
@@ -25,14 +26,50 @@ function StoreSettings() {
 export default function SellerWorkspace({ department: dept, navigate, Overview }) {
   const auth=useAuth();
   const repo = useSeller();
-  const [view, setView] = useState('overview'), [query, setQuery] = useState(''), [filter, setFilter] = useState('all'), [editor, setEditor] = useState(null), [deleteId, setDeleteId] = useState(null), [notice, setNotice] = useState(''), [error, setError] = useState(''), [orderFilter, setOrderFilter] = useState('all');
+  const [view, setView] = useState('overview'), [query, setQuery] = useState(''), [filter, setFilter] = useState('all'), [editor, setEditor] = useState(null), [deleteId, setDeleteId] = useState(null), [notice, setNotice] = useState(''), [error, setError] = useState('');
   const products = repo.products.filter(p => p.sellerId === repo.seller.id && p.department === dept.id);
   const orders = repo.orders.filter(o => o.sellerId === repo.seller.id && o.department === dept.id).sort((a,b) => b.date.localeCompare(a.date));
-  const listed = products.filter(p => p.status === 'active'), draft = products.filter(p => p.status === 'draft'), low = products.filter(p => p.stock <= 5), totalUnits = products.reduce((sum,p) => sum + p.stock, 0);
-  const visible = products.filter(p => `${p.name} ${p.sku} ${p.variant}`.toLowerCase().includes(query.toLowerCase()) && (filter === 'all' || (filter === 'low' ? p.stock <= 5 : p.status === filter)));
+  const draft = products.filter(product => product.status === 'draft');
+  const low = products.filter(needsRestock);
+  const totalUnits = products.filter(product => product.status === 'active' && !product.sampleListing)
+    .reduce((sum, product) => sum + product.stock, 0);
+  const visible = products.filter(p => `${p.name} ${p.sku} ${p.variant}`.toLowerCase().includes(query.toLowerCase()) && (filter === 'all' || (filter === 'low' ? needsRestock(p) : p.status === filter)));
   const run = async fn => { setError(''); try { await fn(); } catch (err) { setError(err.message); } };
   const changeView = id => { setView(id); setNotice(''); setError(''); setDeleteId(null); };
-  const table = items => <div className="em-seller-product-list">{items.map(product => <article key={product.id} className="em-seller-product-row"><div className="em-seller-product-title"><ProductImage product={product} department={dept}/><div><strong>{product.name}</strong><small>{product.variant} · {product.sampleListing ? 'Sample · browsing only' : product.sku || 'No SKU'}</small></div></div><span className={`em-seller-badge ${product.status}`}>{product.status}</span><div className="em-seller-stock"><strong>{product.stock} units</strong><small>{product.sampleListing ? 'Sample listing' : product.stock === 0 ? 'Sold out' : product.stock <= 5 ? 'Low stock' : 'In stock'}</small></div><strong className="em-seller-product-price">{sellerMoney(product.unitPaise)}</strong><div className="em-seller-row-actions"><button aria-label={`Edit ${product.name}`} onClick={() => setEditor(product)}><Pencil size={16}/></button><button aria-label={`Delete ${product.name}`} onClick={() => setDeleteId(product.id)}><Trash2 size={16}/></button></div>{deleteId === product.id && <div className="em-seller-delete-confirm"><span>Delete this listing? Saved preview orders keep their item details.</span><button onClick={() => run(async () => { await repo.deleteProduct(product.id); setDeleteId(null); setNotice('Listing deleted.'); })}>Delete listing</button><button onClick={() => setDeleteId(null)}>Keep it</button></div>}</article>)}</div>;
+  const table = items => (
+    <div className="em-seller-product-list">
+      {items.map(product => <article key={product.id} className="em-seller-product-row">
+        <div className="em-seller-product-title">
+          <ProductImage product={product} department={dept}/>
+          <div>
+            <strong>{product.name}</strong>
+            <small>{product.variant}{product.sku && !product.sampleListing ? ` · ${product.sku}` : ''}</small>
+          </div>
+        </div>
+        <span className={`em-seller-badge ${product.sampleListing ? 'sample' : product.status}`}>
+          {product.sampleListing ? 'Sample' : product.status}
+        </span>
+        <div className="em-seller-stock">
+          <strong>{product.sampleListing ? 'Browse only' : `${product.stock} units`}</strong>
+          {!product.sampleListing && <small>{product.stock === 0 ? 'Sold out' : product.stock <= 5 ? 'Low stock' : 'In stock'}</small>}
+        </div>
+        <strong className="em-seller-product-price">{sellerMoney(product.unitPaise)}</strong>
+        <div className="em-seller-row-actions">
+          <button aria-label={`Edit ${product.name}`} onClick={() => setEditor(product)}><Pencil size={16}/></button>
+          <button aria-label={`Delete ${product.name}`} onClick={() => setDeleteId(product.id)}><Trash2 size={16}/></button>
+        </div>
+        {deleteId === product.id && <div className="em-seller-delete-confirm">
+          <span>Delete this listing? Existing orders keep their item details.</span>
+          <button onClick={() => run(async () => {
+            await repo.deleteProduct(product.id);
+            setDeleteId(null);
+            setNotice('Listing deleted.');
+          })}>Delete listing</button>
+          <button onClick={() => setDeleteId(null)}>Keep listing</button>
+        </div>}
+      </article>)}
+    </div>
+  );
   const exportProducts = () => {
     const cell = value => `"${String(value).replace(/^[=+@\-\t\r]/, "'$&").replaceAll('"', '""')}"`;
     const csv = [['Product','SKU','Department','Unit','Price INR','Stock','Status'],...products.map(p => [p.name,p.sku,p.department,p.variant,(p.unitPaise / 100).toFixed(2),p.stock,p.status])].map(row => row.map(cell).join(',')).join('\r\n');
@@ -40,12 +77,132 @@ export default function SellerWorkspace({ department: dept, navigate, Overview }
     anchor.href = url; anchor.download = `${dept.id}-seller-products.csv`; document.body.appendChild(anchor); anchor.click(); anchor.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
     setNotice('CSV export prepared. Your browser may ask where to save it.');
   };
-  return <div className={`em-seller-workspace department-${dept.id}`} style={departmentStyle(dept)}><aside className="em-seller-sidebar"><a className="em-seller-brand" href="/landing.html"><img src="/logo.svg" alt="" width="31" height="31"/><span>EdgeMart<small>SELLER STUDIO</small></span></a><div className="em-seller-store-mark"><span><img src="/logo.svg" alt=""/></span><div><strong>{repo.seller.store}</strong><small>{dept.name} workspace</small></div></div><nav aria-label="Seller workspace">{views.map(({ id,name,Icon }) => <button key={id} className={view === id ? 'active' : ''} onClick={() => changeView(id)}><Icon size={18}/>{name}{id === 'products' && <span>{products.length}</span>}</button>)}</nav><div className="em-seller-side-note"><span className="em-seller-eyebrow">ROOM TO GROW</span><p>One studio.<br/>Ten shopping worlds.</p><label>Switch department<select aria-label="Switch seller department" value={dept.id} onChange={e => { changeView('overview'); setQuery(''); setFilter('all'); navigate(sellerUrl(e.target.value)); }}>{SELLER_DEPARTMENTS.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label></div><a className="em-seller-shop-link" href={`/?department=${dept.id}`}><ArrowUpRight size={18}/>View customer dashboard</a><a className="em-seller-shop-link" href="/landing.html">Shopping home</a></aside><div className="em-seller-main"><header className="em-seller-topbar"><div><span className="em-seller-eyebrow">SELLER STUDIO / {dept.name.toUpperCase()}</span><strong>{views.find(v => v.id === view).name}</strong></div><div><span className="em-seller-local-pill">Seller workspace</span><ProfileMenu user={auth.user} onLogout={async()=>{await repo.signout();navigate(sellerUrl(dept.id,'login'));}} providers={auth.capabilities.providers} onConnect={async provider=>window.location.assign(await auth.oauth(provider,sellerUrl(dept.id),'link'))} loginUrl={sellerUrl(dept.id,'login')} signupUrl={sellerUrl(dept.id,'signup')}/></div></header><main className="em-seller-content">{!repo.persistent && <div className="em-seller-preview-strip" role="alert"><AlertCircle size={16}/><span>Storage is unavailable; changes last only for this visit.</span></div>}{repo.error && <div className="em-seller-error" role="status">
-    <p>Couldn’t refresh your store. The last loaded data is still visible.</p>
-    <button className="em-seller-secondary" onClick={() => repo.refresh()}>Retry refresh</button>
-  </div>}{notice && <p className="em-seller-success" role="status"><Check size={16}/>{notice}</p>}{error && <p className="em-seller-error" role="alert">{error}</p>}
-  {view === 'overview' && <><Overview department={dept} products={products} orders={orders} create={()=>setEditor({new:true})} edit={setEditor}/><DepartmentOffers department={dept.id}/><section className="em-seller-stat-grid" aria-label="Store statistics">{[{ label:'Total products', value:products.length, note:'In this department', Icon:Package },{ label:'Active listings', value:listed.length, note:'Visible to buyers', Icon:Store },{ label:'Available units', value:totalUnits.toLocaleString('en-IN'), note:'Available inventory', Icon:LayoutDashboard },{ label:'Orders', value:orders.length, note:repo.liveBackend ? 'Pay on delivery' : 'Unpaid previews', Icon:ShoppingBag }].map(({label,value,note,Icon}) => <article key={label} className="em-seller-stat"><span><Icon size={18}/>{label}</span><strong>{value}</strong><small>{note}</small></article>)}</section><aside className="em-seller-card em-seller-health"><span className="em-seller-eyebrow">A LITTLE STORE CARE</span><h2>Ready for discovery.</h2><button onClick={() => changeView('products')}><span><Package size={18}/>Manage products</span><ArrowRight size={16}/></button><button onClick={() => { changeView('products'); setFilter('draft'); }}><span><Pencil size={18}/>Drafts to finish</span><strong>{draft.length}</strong></button><button onClick={() => { changeView('products'); setFilter('low'); }}><span><Package size={18}/>Low or zero stock</span><strong>{low.length}</strong></button><a href={`/?department=${dept.id}`}><span><ArrowUpRight size={18}/>View your storefront</span><ArrowRight size={16}/></a><p>Activate a listing when its details are ready. You can pause it or update its stock at any time.</p></aside></>}
-  {view === 'products' && <><div className="em-seller-page-heading"><div><h1>Your product collection.</h1><p>Every detail, from the first draft to the last available unit.</p></div><button className="em-seller-primary" onClick={() => setEditor({ new: true })}><Plus size={17}/>Add product</button></div><section className="em-seller-card"><div className="em-seller-toolbar"><label className="em-seller-search"><Search size={17}/><input aria-label="Search seller products" type="search" placeholder="Search name, SKU or unit…" value={query} onChange={e => setQuery(e.target.value)}/></label><select aria-label="Filter seller products" value={filter} onChange={e => setFilter(e.target.value)}><option value="all">All listings</option><option value="active">Active</option><option value="draft">Drafts</option><option value="paused">Paused</option><option value="low">Low / zero stock</option></select><button className="em-seller-secondary" onClick={exportProducts} disabled={!products.length}><Download size={16}/>Export CSV</button></div><p className="em-seller-results">{visible.length} of {products.length} products</p>{visible.length ? table(visible) : <div className="em-seller-empty"><Search size={32}/><h3>{products.length ? 'No matching listings.' : 'Your collection starts here.'}</h3><p>{products.length ? 'Try another search or listing status.' : 'Create your first listing and make this space yours.'}</p></div>}</section></>}
-  {view === 'orders' && <SellerOrders department={dept} orders={orders}/>}
-  {view === 'delivery' && <DeliveryPartners/>}{view === 'settings' && <StoreSettings key={repo.seller.id}/>}<footer className="em-seller-footer"><span>EdgeMart Seller Studio</span><span>{dept.name} / made for your next chapter</span></footer></main></div>{editor && <ProductEditor department={dept} product={editor.new ? null : editor} onClose={() => setEditor(null)} onSaved={() => { setEditor(null); setNotice('Listing saved. Active products are visible to buyers.'); }}/>}</div>;
+  const switchDepartment = event => {
+    changeView('overview');
+    setQuery('');
+    setFilter('all');
+    navigate(sellerUrl(event.target.value));
+  };
+  const openProducts = status => {
+    setQuery('');
+    setFilter(status);
+    changeView('products');
+  };
+
+  return <div className={`em-seller-workspace em-studio-layout department-${dept.id}`} style={departmentStyle(dept)}>
+    <aside className="em-seller-sidebar">
+      <a className="em-seller-brand" href="/landing.html">
+        <img src="/logo.svg" alt="" width="33" height="33"/>
+        <span>EdgeMart AI<small>Seller Studio</small></span>
+      </a>
+      <label className="em-studio-department">
+        <span>Department</span>
+        <select aria-label="Switch seller department" value={dept.id} onChange={switchDepartment}>
+          {SELLER_DEPARTMENTS.map(department => <option key={department.id} value={department.id}>{department.name}</option>)}
+        </select>
+      </label>
+      <nav aria-label="Seller workspace">
+        {views.map(({ id, name, Icon }) => (
+          <button key={id} aria-current={view === id ? 'page' : undefined} onClick={() => changeView(id)}>
+            <Icon size={18} aria-hidden="true"/>{name}
+            {id === 'products' && <span aria-hidden="true">{products.length}</span>}
+          </button>
+        ))}
+      </nav>
+      <a className="em-studio-storefront" href={`/?department=${dept.id}`}>
+        <ArrowUpRight size={17} aria-hidden="true"/>View storefront
+      </a>
+    </aside>
+    <div className="em-seller-main">
+      <header className="em-studio-header">
+        <div className="em-studio-heading">
+          <strong>{views.find(item => item.id === view).name}</strong>
+          <span>{repo.seller.store}</span>
+        </div>
+        <ProfileMenu
+          user={auth.user}
+          onLogout={async () => {
+            await repo.signout();
+            navigate(sellerUrl(dept.id, 'login'));
+          }}
+          providers={auth.capabilities.providers}
+          onConnect={async provider => window.location.assign(await auth.oauth(provider, sellerUrl(dept.id), 'link'))}
+          loginUrl={sellerUrl(dept.id, 'login')}
+          signupUrl={sellerUrl(dept.id, 'signup')}
+        />
+      </header>
+      <main className="em-seller-content">
+        {!repo.persistent && <div className="em-seller-preview-strip" role="alert">
+          <AlertCircle size={16}/><span>Storage is unavailable. Changes last only for this visit.</span>
+        </div>}
+        {repo.error && <div className="em-studio-refresh">
+          <p role="status">Couldn’t refresh your store. Showing the last loaded data.</p>
+          <button className="em-seller-secondary" onClick={() => repo.refresh()}>Retry refresh</button>
+        </div>}
+        {notice && <p className="em-seller-success" role="status"><Check size={16}/>{notice}</p>}
+        {error && <p className="em-seller-error" role="alert">{error}</p>}
+        {view === 'overview' && <>
+          <section className="em-studio-summary" aria-label="Store statistics">
+            <button onClick={() => openProducts('all')}>
+              <span><Package size={17} aria-hidden="true"/>Listings</span>
+              <strong>{products.length.toLocaleString('en-IN')}</strong>
+              <small>{draft.length} drafts <ArrowRight size={14} aria-hidden="true"/></small>
+            </button>
+            <button onClick={() => openProducts('low')}>
+              <span><AlertCircle size={17} aria-hidden="true"/>Needs restock</span>
+              <strong>{low.length.toLocaleString('en-IN')}</strong>
+              <small>5 units or fewer <ArrowRight size={14} aria-hidden="true"/></small>
+            </button>
+            <article>
+              <span><Store size={17} aria-hidden="true"/>Available units</span>
+              <strong>{totalUnits.toLocaleString('en-IN')}</strong>
+              <small>In active listings</small>
+            </article>
+            <button onClick={() => changeView('orders')}>
+              <span><ShoppingBag size={17} aria-hidden="true"/>Orders</span>
+              <strong>{orders.length.toLocaleString('en-IN')}</strong>
+              <small>View orders <ArrowRight size={14} aria-hidden="true"/></small>
+            </button>
+          </section>
+          <Overview department={dept} products={products} orders={orders} create={() => setEditor({ new: true })} edit={setEditor}/>
+          <DepartmentOffers department={dept.id}/>
+        </>}
+        {view === 'products' && <>
+          <div className="em-seller-page-heading">
+            <h1>Product listings</h1>
+            <button className="em-seller-primary" onClick={() => setEditor({ new: true })}><Plus size={17}/>Add product</button>
+          </div>
+          <section className="em-seller-card">
+            <div className="em-seller-toolbar">
+              <label className="em-seller-search">
+                <Search size={17} aria-hidden="true"/>
+                <input aria-label="Search seller products" type="search" placeholder="Search name, SKU or unit…" value={query} onChange={event => setQuery(event.target.value)}/>
+              </label>
+              <select aria-label="Filter seller products" value={filter} onChange={event => setFilter(event.target.value)}>
+                <option value="all">All listings</option>
+                <option value="active">Active</option>
+                <option value="draft">Drafts</option>
+                <option value="paused">Paused</option>
+                <option value="low">Needs restock</option>
+              </select>
+              <button className="em-seller-secondary" onClick={exportProducts} disabled={!products.length}><Download size={16}/>Export CSV</button>
+            </div>
+            <p className="em-seller-results" role="status">{visible.length} of {products.length} products</p>
+            {visible.length ? table(visible) : <div className="em-seller-empty">
+              <Search size={32} aria-hidden="true"/>
+              <h3>{products.length ? 'No matching listings' : 'No products yet'}</h3>
+              <p>{products.length ? 'Try a different search or filter.' : 'Add a product to start your catalogue.'}</p>
+            </div>}
+          </section>
+        </>}
+        {view === 'orders' && <SellerOrders department={dept} orders={orders}/>}
+        {view === 'delivery' && <DeliveryPartners/>}
+        {view === 'settings' && <StoreSettings key={repo.seller.id}/>}
+      </main>
+    </div>
+    {editor && <ProductEditor department={dept} product={editor.new ? null : editor} onClose={() => setEditor(null)} onSaved={() => {
+      setEditor(null);
+      setNotice('Listing saved. Active products are visible to buyers.');
+    }}/>}
+  </div>;
 }

@@ -1,0 +1,206 @@
+
+.em-shopping-bar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid #e6e1ed;
+  padding: 12px clamp(16px, 4vw, 64px);
+  background: #fcfbfe;
+  color: #28203a;
+  font: 500 13px/1.35 system-ui, sans-serif;
+}
+
+.em-shopping-bar[data-department="fruits"] {
+  padding-left: max(250px, 4vw);
+}
+
+.em-shopping-bar[data-department="groceries"] {
+  padding-left: max(240px, 4vw);
+}
+
+.em-shopping-brand,
+.em-shopping-action,
+.em-shopping-department,
+.em-shopping-actions {
+  display: flex;
+  align-items: center;
+}
+
+.em-shopping-brand {
+  width: max-content;
+  gap: 9px;
+  color: inherit;
+  font-size: 17px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.em-shopping-brand b {
+  color: #6748a1;
+}
+
+.em-shopping-actions {
+  gap: 8px;
+}
+
+.em-shopping-action,
+.em-shopping-department {
+  min-height: 44px;
+  border: 1px solid #ded8e8;
+  border-radius: 9px;
+  background: white;
+  color: #30253e;
+}
+
+.em-shopping-action {
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  white-space: nowrap;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.em-shopping-action:hover,
+.em-shopping-department:hover {
+  background: #f1ebfb;
+  border-color: #bfaed7;
+}
+
+.em-shopping-department {
+  position: relative;
+}
+
+.em-shopping-department svg {
+  position: absolute;
+  left: 11px;
+  pointer-events: none;
+}
+
+.em-shopping-department svg:last-child {
+  left: auto;
+  right: 11px;
+}
+
+.em-shopping-department select {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 33px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.em-shopping-bar .em-profile-button {
+  min-height: 44px;
+  border-color: #ded8e8 !important;
+}
+
+.em-shopping-bar :focus-visible {
+  outline: 2px solid #6748a1;
+  outline-offset: 2px;
+}
+
+@media (max-width: 1270px) {
+  .em-shopping-bar[data-department="fruits"] {
+    padding-left: 224px;
+  }
+}
+
+@media (max-width: 1250px) {
+  .em-shopping-bar[data-department="groceries"] {
+    padding-left: 218px;
+  }
+}
+
+@media (max-width: 1050px) {
+  .em-shopping-bar[data-department="fruits"] {
+    padding-left: 102px;
+  }
+}
+
+@media (max-width: 900px) {
+  .em-shopping-bar[data-department="groceries"] {
+    padding-left: 16px;
+  }
+}
+
+@media (max-width: 700px) {
+  .em-shopping-bar,
+  .em-shopping-bar[data-department="groceries"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 8px 10px;
+    padding: 10px 16px;
+  }
+
+  .em-shopping-actions {
+    display: contents;
+  }
+
+  .em-shopping-department {
+    grid-row: 1;
+    grid-column: 2 / -1;
+  }
+
+  .em-shopping-action {
+    padding-inline: 5px;
+  }
+
+  .em-shopping-actions .em-profile-button {
+    justify-content: center;
+    width: 43px;
+    padding-inline: 0 !important;
+  }
+
+  .em-shopping-actions .em-profile-button span,
+  .em-shopping-actions .em-profile-button svg:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+
+}
+
+@media (max-width: 650px) {
+  .em-shopping-bar[data-department="fruits"] {
+    padding-left: 16px;
+  }
+}
+
+@media (max-width: 365px) {
+  .em-shopping-brand {
+    font-size: 14px;
+    gap: 5px;
+  }
+
+  .em-shopping-brand img {
+    width: 27px;
+    height: 27px;
+  }
+
+  .em-shopping-department select {
+    padding-left: 27px;
+    padding-right: 25px;
+  }
+
+  .em-shopping-department svg {
+    left: 7px;
+  }
+
+  .em-shopping-department svg:last-child {
+    left: auto;
+    right: 7px;
+  }
+}
