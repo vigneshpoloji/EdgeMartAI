@@ -131,9 +131,12 @@ public class MarketplaceService {
                   return r;
                 })
             .toList();
+    Set<Object> sellerIds = new HashSet<>();
+    profiles.forEach(profile -> sellerIds.add(profile.get("id")));
     return Map.of(
         "products",
-        products(null, null).stream().map(this::sellerProduct).toList(),
+        products(null, null).stream().filter(product -> sellerIds.contains(product.getSellerId()))
+            .map(this::sellerProduct).toList(),
         "profiles",
         profiles,
         "radiusKm",

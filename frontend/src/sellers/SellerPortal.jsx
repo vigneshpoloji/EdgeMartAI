@@ -20,8 +20,8 @@ export default function SellerPortal({ mode, department, navigate }) {
   const repo = useSeller(), auth=useAuth(), dept = sellerDepartment(department), Dashboard = dashboards[dept.id];
   useEffect(() => { document.title = `${dept.name} Seller Studio · EdgeMart`; }, [dept.name]);
   useEffect(() => { if (repo.seller && mode !== 'dashboard') navigate(sellerUrl(dept.id)); }, [repo.seller, mode, dept.id]);
-  if (repo.loading) return <p className="studio-empty">Loading your store…</p>;
-  if (repo.error) return <main className="studio-empty"><p role="alert">{repo.error}</p><button onClick={()=>repo.refresh()}>Retry connection</button></main>;
+  if (repo.loading && !repo.seller) return <p className="studio-empty">Loading your store…</p>;
+  if (repo.error && !repo.seller) return <main className="studio-empty"><p role="alert">{repo.error}</p><button onClick={()=>repo.refresh()}>Retry connection</button></main>;
   if (!repo.seller) return <SellerAuth mode={auth.user || mode === 'signup' ? 'signup' : 'login'} department={dept.id} navigate={navigate}/>;
   return <DashboardEffects key={dept.id} department={dept.id} seller><Suspense fallback={<p className="studio-empty">Opening your seller workspace…</p>}><Dashboard department={dept} navigate={navigate}/></Suspense></DashboardEffects>;
 }

@@ -5,7 +5,8 @@ import {useAuth} from '../authentication/AuthProvider';
 import {emptySellerState,loadSellerState} from './live-workspace.js';
 import {registerSeller,signInSeller} from './seller.access.js';
 import {announceCommerceChange,subscribeCommerceChanges} from '../integrations/commerce.events.js';
-const Context=createContext(null);
+const Context = createContext(null);
+const REFRESH_INTERVAL = 30000;
 export function SellerProvider({children}) {
   const auth=useAuth(),[state,setState]=useState(()=>({...repository.snapshot(),seller:sellerPreviewEnabled?repository.current():null,loading:liveBackend}));
   const revision=useRef(0);
@@ -14,13 +15,39 @@ export function SellerProvider({children}) {
     const current=++revision.current;
     if(!currentUser || currentUser.role==='driver'){setState({...emptySellerState(),loading:auth.loading});return;}
     try{
-      const user=await backend.session();
-      const next=await loadSellerState(backend,user);
-      if(current===revision.current)setState(next);
-    }catch(e){if(current===revision.current)setState(old=>({...((old.seller&&old.seller.id!==`seller-${currentUser.id}`)?emptySellerState():old),loading:false,error:e.message}));}
-  },[auth.user?.id,auth.user?.role,auth.loading]);
+      const next = await loadSellerState(backend, currentUser);
+      if (current === revision.current) {
+        setState(old => JSON.stringify(old) === JSON.stringify(next) ? old : next);
+      }
+    } catch (error) {
+      if (current !== revision.current) return;
+      if (error.status === 401) {
+        setState({ ...emptySellerState(), error: error.message });
+        void auth.refreshSession().catch(() => {});
+        return;
+      }
+      setState(old => ({
+        ...(old.seller && old.seller.id !== `seller-${currentUser.id}` ? emptySellerState() : old),
+        loading: false,
+        error: error.message
+      }));
+    }
+  },[auth.user?.id,auth.user?.role,auth.loading,auth.refreshSession]);
   useEffect(()=>{
-    if(liveBackend){let live=true;const update=()=>{if(live&&!document.hidden)void refresh();};void refresh();if(auth.user?.role==='driver')return()=>{revision.current++;};window.addEventListener('focus',update);const unsubscribe=subscribeCommerceChanges(update);const timer=setInterval(update,5000);return()=>{live=false;revision.current++;unsubscribe();clearInterval(timer);window.removeEventListener('focus',update);};}
+    if (liveBackend) {
+      const update = () => { if (!document.hidden) void refresh(); };
+      void refresh();
+      if (auth.user?.role === 'driver') return () => { revision.current++; };
+      const unsubscribe = subscribeCommerceChanges(update);
+      const timer = setInterval(update, REFRESH_INTERVAL);
+      window.addEventListener('focus', update);
+      return () => {
+        revision.current++;
+        unsubscribe();
+        clearInterval(timer);
+        window.removeEventListener('focus', update);
+      };
+    }
     const update=()=>setState({...repository.snapshot(),seller:sellerPreviewEnabled?repository.current():null,loading:false});const reload=()=>{repository.reload();update();};const unsub=repository.subscribe(update);window.addEventListener('storage',reload);window.addEventListener('focus',reload);const timer=setInterval(reload,60000);return()=>{unsub();clearInterval(timer);window.removeEventListener('storage',reload);window.removeEventListener('focus',reload);};
   },[refresh]);
   const commit=async(path,body,method='POST')=>{const result=await backend.api(path,{method,body});await refresh();announceCommerceChange();return result;};

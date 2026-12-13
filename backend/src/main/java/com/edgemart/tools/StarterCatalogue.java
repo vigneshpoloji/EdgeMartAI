@@ -40,8 +40,8 @@ public final class StarterCatalogue {
   private static void run(String[] args) throws Exception {
     if (org.slf4j.LoggerFactory.getLogger("org.mongodb.driver") instanceof ch.qos.logback.classic.Logger logger)
       logger.setLevel(ch.qos.logback.classic.Level.OFF);
-    if (args.length != 2 || !List.of("--check", "--apply").contains(args[0]))
-      throw new IllegalStateException("Usage: StarterCatalogue --check|--apply <private-backend-config.yml>");
+    if (args.length != 2 || !List.of("--check", "--apply", "--refresh-photos").contains(args[0]))
+      throw new IllegalStateException("Usage: StarterCatalogue --check|--apply|--refresh-photos <private-backend-config.yml>");
     var yaml = new YamlPropertiesFactoryBean();
     yaml.setResources(new FileSystemResource(args[1]));
     Properties config = yaml.getObject();
@@ -55,11 +55,13 @@ public final class StarterCatalogue {
     Listing[] listings = mapper.readValue(Path.of("starter-catalogue.json").toFile(), Listing[].class);
     var departments = new TreeMap<String, Integer>();
     var slugs = new HashSet<String>();
+    var photos = new HashSet<String>();
     for (Listing listing : listings) {
       if (!Inputs.DEPARTMENTS.contains(listing.department())
           || !listing.slug().matches("[a-z0-9-]{3,64}") || !slugs.add(listing.slug())
           || listing.price() <= 0 || listing.price() > 10_000_000
-          || !listing.photo().matches("[a-z0-9-]+\\.(jpg|png)")
+          || !listing.photo().matches("[a-z0-9-]+\\.(jpg|png)") || !photos.add(listing.photo())
+          || (listing.previousPhoto() != null && !listing.previousPhoto().matches("[a-z0-9-]+\\.(jpg|png)"))
           || !Files.isRegularFile(Path.of("../frontend/public/images/starter", listing.photo())))
         throw new IllegalStateException("The starter catalogue has an invalid listing or missing image.");
       departments.merge(listing.department(), 1, Integer::sum);
@@ -90,6 +92,21 @@ public final class StarterCatalogue {
       if (args[0].equals("--check")) return;
 
       var products = database.getCollection("products");
+      if (args[0].equals("--refresh-photos")) {
+        List<UpdateOneModel<Document>> changes = new ArrayList<>();
+        for (Listing listing : listings) {
+          if (listing.previousPhoto == null) continue;
+          var filter = new Document("_id", "seller-product-starter-" + owner + "-" + listing.slug)
+              .append("sellerId", sellerId).append("sampleListing", true)
+              .append("imageUrl", "/images/starter/" + listing.previousPhoto);
+          var update = new Document("$set", new Document("imageUrl", "/images/starter/" + listing.photo)
+              .append("updatedAt", Instant.now().toString())).append("$inc", new Document("version", 1L));
+          changes.add(new UpdateOneModel<>(filter, update));
+        }
+        long refreshed = changes.isEmpty() ? 0 : products.bulkWrite(changes).getModifiedCount();
+        System.out.printf("Updated %d of %d sample photo references.%n", refreshed, changes.size());
+        return;
+      }
       List<UpdateOneModel<Document>> inserts = new ArrayList<>();
       String now = Instant.now().toString();
       for (Listing listing : listings) {
@@ -114,7 +131,7 @@ public final class StarterCatalogue {
   }
 
   private record Listing(String department, String slug, String name, long price,
-      String variant, String subCategory, String description, String photo, Document details) {
+      String variant, String subCategory, String description, String photo, String previousPhoto, Document details) {
     Document product(String sellerId, String timestamp) {
       return new Document("name", name).append("category", department).append("department", department)
           .append("sellerId", sellerId).append("description", description)
