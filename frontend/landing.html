@@ -654,59 +654,54 @@ h1 em {
   display: inline-block;
 }
 
-/* =========================================================
-   Odometer Metrics Section
-   ========================================================= */
-
-.odometer-metrics-section {
-  background: #ffffff;
+/* Marketplace statistics */
+.marketplace-stats {
+  background: #fff;
   border-block: 1px solid var(--line);
   padding: 50px 4.5%;
 }
 
-.odometer-grid {
+.marketplace-stats-grid {
   max-width: 1400px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 32px;
 }
 
-.odometer-card {
-  text-align: left;
-  border-left: 2px solid var(--lime);
-  padding-left: 22px;
-}
-
-.odometer-number-wrap {
+.marketplace-stats-grid > div {
   display: flex;
-  align-items: baseline;
-  font-size: clamp(38px, 4.2vw, 56px);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-  line-height: 1;
-  margin-bottom: 8px;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 8px;
+  border-left: 2px solid var(--lime);
+  padding-left: clamp(10px, 2vw, 22px);
 }
 
-.odometer-number {
-  font-variant-numeric: tabular-nums;
-  display: inline-block;
-}
-
-.odometer-suffix {
-  color: var(--orange);
-  font-family: Georgia, serif;
-  font-style: italic;
-  margin-left: 2px;
-}
-
-.odometer-label {
+.marketplace-stats-grid dt {
   font-size: 12px;
   color: var(--muted);
   font-weight: 700;
   letter-spacing: 0.5px;
   text-transform: uppercase;
+}
+
+.marketplace-stats-grid dd {
+  margin: 0;
+  font-size: clamp(36px, 4.2vw, 56px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.marketplace-stats-status {
+  max-width: 1400px;
+  margin: 18px auto 0;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 /* Ticker */
@@ -1616,7 +1611,7 @@ footer > span {
 }
 
 @media (max-width: 1024px) {
-  .odometer-grid { grid-template-columns: repeat(2, 1fr); }
+  .marketplace-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sticky-container { grid-template-columns: 1fr; }
   .sticky-visual-wrapper { display: none; }
   .contact-container { grid-template-columns: 1fr; }
@@ -1765,41 +1760,26 @@ footer > span {
       </div>
     </section>
 
-    <!-- Odometer Metrics -->
-    <section class="odometer-metrics-section" aria-label="EdgeMart credibility statistics">
-      <div class="odometer-grid">
-        <div class="odometer-card">
-          <div class="odometer-number-wrap">
-            <span class="odometer-number" data-target="10000">0</span>
-            <span class="odometer-suffix">+</span>
-          </div>
-          <span class="odometer-label">Deliveries Fulfilled</span>
+    <section class="marketplace-stats" aria-label="EdgeMart marketplace statistics">
+      <dl class="marketplace-stats-grid">
+        <div>
+          <dt>Orders marked delivered</dt>
+          <dd data-stat="deliveredOrders">—</dd>
         </div>
-
-        <div class="odometer-card">
-          <div class="odometer-number-wrap">
-            <span class="odometer-number" data-target="5000">0</span>
-            <span class="odometer-suffix">+</span>
-          </div>
-          <span class="odometer-label">Household Essentials</span>
+        <div>
+          <dt>In-stock listings</dt>
+          <dd data-stat="inStockListings">—</dd>
         </div>
-
-        <div class="odometer-card">
-          <div class="odometer-number-wrap">
-            <span class="odometer-number" data-target="99">0</span>
-            <span class="odometer-suffix">%</span>
-          </div>
-          <span class="odometer-label">Customer Satisfaction</span>
+        <div>
+          <dt>Stores with stock</dt>
+          <dd data-stat="storesWithStock">—</dd>
         </div>
-
-        <div class="odometer-card">
-          <div class="odometer-number-wrap">
-            <span class="odometer-number" data-target="10">0</span>
-            <span class="odometer-suffix">Worlds</span>
-          </div>
-          <span class="odometer-label">Curated Departments</span>
+        <div>
+          <dt>Shopping departments</dt>
+          <dd id="shopping-department-count">—</dd>
         </div>
-      </div>
+      </dl>
+      <p class="marketplace-stats-status" role="status" hidden>Marketplace counts are temporarily unavailable.</p>
     </section>
 
     <!-- Marquee Banner -->
@@ -2241,5 +2221,6 @@ footer > span {
   <script src="/landing.js" defer></script>
 <script type="module" src="/src/authentication/LandingAccount.jsx"></script>
 <script type="module" src="/src/contact/contact.js"></script>
+<script type="module" src="/src/landing/marketplace-stats.js"></script>
 </body>
 </html>

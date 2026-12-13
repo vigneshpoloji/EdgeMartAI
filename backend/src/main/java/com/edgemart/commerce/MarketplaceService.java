@@ -1,11 +1,13 @@
 package com.edgemart.commerce;
 
+import static org.springframework.data.mongodb.core.aggregation.Aggregation.*;
 import static org.springframework.data.mongodb.core.query.Criteria.where;
 
 import com.edgemart.model.Product;
 import java.math.*;
 import java.time.Instant;
 import java.util.*;
+import org.bson.Document;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.*;
@@ -75,15 +77,14 @@ public class MarketplaceService {
     return p.status == null || p.status.equals("active");
   }
 
+  private static Criteria activeListing() {
+    return new Criteria().orOperator(where("status").is("active"), where("status").is(null));
+  }
+
   public List<Product> products(String category, String sellerId) {
     Criteria c = new Criteria();
     List<Criteria> criteria = new ArrayList<>();
-    criteria.add(
-        new Criteria()
-            .orOperator(
-                where("status").is("active"),
-                where("status").exists(false),
-                where("status").is(null)));
+    criteria.add(activeListing());
     if (category != null && !category.isBlank())
       criteria.add(
           where("category").regex("^" + java.util.regex.Pattern.quote(category) + "$", "i"));
@@ -141,6 +142,32 @@ public class MarketplaceService {
         profiles,
         "radiusKm",
         radius);
+  }
+
+  public StorefrontStats storefrontStats() {
+    var aggregation = newAggregation(
+        match(inStockListing()),
+        group("sellerId").count().as("inStockListings"),
+        lookup(mongo.getCollectionName(SellerProfile.class), "_id", "_id", "seller"),
+        match(where("seller.0").exists(true)),
+        group().sum("inStockListings").as("inStockListings").count().as("storesWithStock"));
+    Document stock = mongo.aggregate(aggregation, mongo.getCollectionName(Product.class), Document.class)
+        .getUniqueMappedResult();
+    long deliveredOrders = mongo.count(Query.query(where("status").is("delivered")), CommerceOrder.class);
+    return new StorefrontStats(
+        deliveredOrders,
+        stock == null ? 0 : stock.get("inStockListings", Number.class).longValue(),
+        stock == null ? 0 : stock.get("storesWithStock", Number.class).longValue());
+  }
+
+  public record StorefrontStats(long deliveredOrders, long inStockListings, long storesWithStock) {}
+
+  private Criteria inStockListing() {
+    return new Criteria().andOperator(
+        activeListing(),
+        where("stock").gt(0),
+        where("sampleListing").ne(true),
+        where("sellerId").ne(null));
   }
 
   public Map<String, Object> workspace(Account a) {

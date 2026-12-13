@@ -75,6 +75,65 @@ class CommerceIntegrationTest {
     }finally{org.springframework.security.core.context.SecurityContextHolder.clearContext();}
   }
 
+  @Test
+  void publicStorefrontStatsCountDeliveredOrdersAndPurchasableListings() throws Exception {
+    Client visitor = new Client();
+    assertEquals(200, visitor.call("GET", "/api/catalogue/stats", null));
+    assertEquals(0, visitor.value.get("deliveredOrders").longValue());
+    assertEquals(0, visitor.value.get("inStockListings").longValue());
+    assertEquals(0, visitor.value.get("storesWithStock").longValue());
+
+    for (String id : List.of("seller-one", "seller-two", "seller-empty")) {
+      SellerProfile profile = new SellerProfile();
+      profile.id = id;
+      mongo.insert(profile);
+    }
+
+    Product first = new Product();
+    first.setId("stats-first");
+    first.setSellerId("seller-one");
+    first.setStock(3);
+    mongo.insert(first);
+
+    mongo.getCollection(mongo.getCollectionName(Product.class)).insertOne(
+        new org.bson.Document("_id", "stats-legacy")
+            .append("sellerId", "seller-one").append("stock", 1));
+
+    Product second = new Product();
+    second.setId("stats-second");
+    second.setSellerId("seller-two");
+    second.setStock(1);
+    mongo.insert(second);
+
+    for (String kind : List.of("sample", "empty", "draft", "paused", "deleted", "orphan", "unassigned")) {
+      Product hidden = new Product();
+      hidden.setId("stats-" + kind);
+      hidden.setSellerId(switch (kind) {
+        case "orphan" -> "seller-missing";
+        case "unassigned" -> null;
+        default -> "seller-empty";
+      });
+      hidden.setStock(kind.equals("empty") ? 0 : 3);
+      hidden.sampleListing = kind.equals("sample");
+      if (Set.of("draft", "paused", "deleted").contains(kind)) hidden.status = kind;
+      mongo.insert(hidden);
+    }
+
+    for (String state : List.of("delivered", "cancelled", "out_for_delivery")) {
+      CommerceOrder order = new CommerceOrder();
+      order.id = "stats-" + state;
+      order.requestKey = order.id;
+      order.status = state;
+      mongo.insert(order);
+    }
+
+    assertEquals(200, visitor.call("GET", "/api/catalogue/stats", null));
+    assertEquals(3, visitor.value.size());
+    assertEquals(1, visitor.value.get("deliveredOrders").longValue());
+    assertEquals(3, visitor.value.get("inStockListings").longValue());
+    assertEquals(2, visitor.value.get("storesWithStock").longValue());
+  }
+
   @Test void assistantRequiresLoginAndKeepsMissingKeysPrivate() throws Exception {
     Client browser=new Client();browser.session();
     assertEquals(200,browser.call("GET","/api/assistant/config",null));assertFalse(browser.value.get("configured").asBoolean());assertFalse(browser.value.has("key"));

@@ -19,6 +19,11 @@ public class SellerController {
     return market.catalogue();
   }
 
+  @GetMapping("/api/catalogue/stats")
+  public MarketplaceService.StorefrontStats catalogueStats() {
+    return market.storefrontStats();
+  }
+
   @GetMapping("/api/seller/workspace")
   public Map<String, Object> workspace(HttpServletRequest req) {
     return market.workspace(accounts.current(req));

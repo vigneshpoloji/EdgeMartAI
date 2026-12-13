@@ -79,42 +79,6 @@
       });
     }, { passive: true });
 
-    // Odometer Counter
-    const odometers = document.querySelectorAll(".odometer-number");
-    let odometersTriggered = false;
-
-    function animateOdometer(el, target, duration = 1800) {
-      const startTime = performance.now();
-      function update(now) {
-        const elapsed = now - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        const easeOut = 1 - Math.pow(1 - progress, 3);
-        const current = Math.floor(easeOut * target);
-        el.textContent = current.toLocaleString();
-        if (progress < 1) {
-          requestAnimationFrame(update);
-        } else {
-          el.textContent = target.toLocaleString();
-        }
-      }
-      requestAnimationFrame(update);
-    }
-
-    const odometerObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting && !odometersTriggered) {
-          odometersTriggered = true;
-          odometers.forEach((el) => {
-            const target = parseInt(el.getAttribute("data-target"), 10);
-            animateOdometer(el, target);
-          });
-        }
-      });
-    }, { threshold: 0.35 });
-
-    const odometerSection = document.querySelector(".odometer-metrics-section");
-    if (odometerSection) odometerObserver.observe(odometerSection);
-
     // Scroll Reveals
     const revealItems = document.querySelectorAll(".reveal-item");
     const revealObserver = new IntersectionObserver((entries) => {
