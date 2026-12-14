@@ -17,7 +17,7 @@ cd backend
 .\start-backend.ps1
 ```
 
-Use `http://localhost:5173/landing.html` for shopping and `http://localhost:5173/delivery` for delivery partners. Signup creates the account and returns to login. New Google/GitHub sellers then sign in with the same provider and finish their store details to open Seller Studio. Store setup keeps their existing session. After login, the named profile menu contains Logout with a confirmation prompt.
+Use `http://localhost:5173/landing.html` for shopping and `http://localhost:5173/delivery` for delivery partners. Email signup creates the account and returns to login. Completing Google or GitHub signup also signs the customer in. New sellers then finish their store details to open Seller Studio. Store setup keeps their existing session. After login, the named profile menu contains Logout with a confirmation prompt.
 
 ## Configure integrations
 

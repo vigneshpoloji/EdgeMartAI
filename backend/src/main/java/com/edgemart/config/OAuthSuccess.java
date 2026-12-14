@@ -136,17 +136,9 @@ public class OAuthSuccess implements AuthenticationSuccessHandler {
               provider + ":" + subject,
               email,
               name.length() > 100 ? name.substring(0, 100) : name,linking);
-      req.getSession().removeAttribute("oauthMode");req.getSession().removeAttribute("oauthLinkAccountId");
-      if("signup".equals(mode)){
-        req.getSession().removeAttribute("accountId");req.getSession().removeAttribute("accountVersion");req.getSession().removeAttribute("SPRING_SECURITY_CONTEXT");
-        org.springframework.security.core.context.SecurityContextHolder.clearContext();
-        req.getSession().removeAttribute("oauthReturnTo");
-        java.net.URI target=java.net.URI.create(destination);
-        if(target.getRawQuery()!=null&&target.getRawQuery().contains("seller="))res.sendRedirect(destination.replace("seller=signup","seller=login")+"&registered=1");
-        else res.sendRedirect(frontend+"/?auth=login&registered=1&returnTo="+java.net.URLEncoder.encode(destination,java.nio.charset.StandardCharsets.UTF_8));
-        return;
-      }
       SecurityConfig.signin(a, req, res, contexts);
+      req.getSession().removeAttribute("oauthMode");
+      req.getSession().removeAttribute("oauthLinkAccountId");
       req.getSession().removeAttribute("oauthReturnTo");
       res.sendRedirect(destination);
     } catch (Exception e) {

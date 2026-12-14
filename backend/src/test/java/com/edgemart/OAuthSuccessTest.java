@@ -25,18 +25,35 @@ class OAuthSuccessTest {
   @BeforeEach void setup(){account.id="customer";account.email="person@example.test";account.name="Person";}
   @AfterEach void cleanup(){SecurityContextHolder.clearContext();}
   OAuth2AuthenticationToken google(boolean verified){return new OAuth2AuthenticationToken(new DefaultOAuth2User(List.of(new SimpleGrantedAuthority("ROLE_USER")),Map.of("sub","subject","email",account.email,"name",account.name,"email_verified",verified),"sub"),List.of(new SimpleGrantedAuthority("ROLE_USER")),"google");}
-  @Test void socialSignupReturnsToLoginAndPreservesIndependentDriverSession() throws Exception {
-    var request=new MockHttpServletRequest();var response=new MockHttpServletResponse();
-    request.getSession().setAttribute("oauthMode","signup");request.getSession().setAttribute("oauthReturnTo","http://localhost:5173/?department=books");request.getSession().setAttribute("driverAccountId","driver");
-    handler.onAuthenticationSuccess(request,response,google(true));
-    assertTrue(response.getRedirectedUrl().startsWith("http://localhost:5173/?auth=login&registered=1&returnTo="));
-    assertNull(request.getSession().getAttribute("accountId"));assertNull(request.getSession().getAttribute("SPRING_SECURITY_CONTEXT"));assertEquals("driver",request.getSession().getAttribute("driverAccountId"));
+  @Test void socialSignupStartsDashboardSessionAndPreservesIndependentDriverSession() throws Exception {
+    var request = new MockHttpServletRequest();
+    var response = new MockHttpServletResponse();
+    var session = request.getSession();
+    session.setAttribute("oauthMode", "signup");
+    session.setAttribute("oauthReturnTo", "http://localhost:5173/?department=books");
+    session.setAttribute("driverAccountId", "driver");
+
+    handler.onAuthenticationSuccess(request, response, google(true));
+
+    assertEquals("http://localhost:5173/?department=books", response.getRedirectedUrl());
+    assertEquals("customer", session.getAttribute("accountId"));
+    assertNotNull(session.getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY));
+    assertEquals("driver", session.getAttribute("driverAccountId"));
+    assertNull(session.getAttribute("oauthMode"));
+    assertNull(session.getAttribute("oauthReturnTo"));
   }
-  @Test void sellerSocialSignupReturnsToSellerLogin() throws Exception {
-    var request=new MockHttpServletRequest();var response=new MockHttpServletResponse();
-    request.getSession().setAttribute("oauthMode","signup");request.getSession().setAttribute("oauthReturnTo","http://localhost:5173/?seller=signup&department=books");
-    handler.onAuthenticationSuccess(request,response,google(true));
-    assertEquals("http://localhost:5173/?seller=login&department=books&registered=1",response.getRedirectedUrl());assertNull(request.getSession().getAttribute("accountId"));
+
+  @Test void sellerSocialSignupSignsInAndOpensStoreSetup() throws Exception {
+    var request = new MockHttpServletRequest();
+    var response = new MockHttpServletResponse();
+    var session = request.getSession();
+    session.setAttribute("oauthMode", "signup");
+    session.setAttribute("oauthReturnTo", "http://localhost:5173/?seller=signup&department=books");
+
+    handler.onAuthenticationSuccess(request, response, google(true));
+
+    assertEquals("http://localhost:5173/?seller=signup&department=books", response.getRedirectedUrl());
+    assertEquals("customer", session.getAttribute("accountId"));
   }
   @Test void socialLoginStartsDashboardSession() throws Exception {
     var request=new MockHttpServletRequest();var response=new MockHttpServletResponse();
