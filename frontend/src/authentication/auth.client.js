@@ -152,10 +152,16 @@ export function createAuthClient({
     })
   ]);
 
-  async function request(path, { method = 'GET', body, timeoutMs = 12000 } = {}) {
+  async function request(path, { method = 'GET', body, timeoutMs } = {}) {
     if (!api) throw new AuthError('NOT_CONFIGURED');
     const controller = new AbortController();
-    const timeout=Number.isFinite(timeoutMs)?Math.min(30000,Math.max(1000,timeoutMs)):12000;
+    const startupRead = method === 'GET' &&
+      [authPrefix + '/session', '/auth/config', '/api/catalogue', '/api/catalogue/stats'].includes(path);
+    // A free Render instance can take longer to wake than a normal API request.
+    const maximum = startupRead ? 110_000 : 30_000;
+    const timeout = Number.isFinite(timeoutMs)
+      ? Math.min(maximum, Math.max(1_000, timeoutMs))
+      : startupRead ? maximum : 12_000;
     const timer = setTimeout(() => controller.abort(), timeout);
     try {
       const response = await fetcher(`${api}${path}`, {
@@ -178,7 +184,9 @@ export function createAuthClient({
       try {
         result = await response.json();
       } catch {
-        throw new AuthError('SERVICE_UNAVAILABLE');
+        const error = new AuthError(response.status === 429 ? 'RATE_LIMITED' : 'SERVICE_UNAVAILABLE');
+        error.status = response.status;
+        throw error;
       }
       if (!response.ok) {
         const error = new AuthError(

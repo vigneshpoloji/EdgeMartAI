@@ -86,9 +86,18 @@ test('OAuth errors explain account linking and never reflect arbitrary provider 
   assert.match(oauthFailureMessage('link_session_expired'),/expired/);
   assert.equal(oauthFailureMessage(null),'');assert.equal(oauthFailureMessage('private-provider-token'),oauthFailureMessage('failed'));assert.ok(!oauthFailureMessage('private-provider-token').includes('private-provider-token'));
 });
-test('chat gets enough time for the backend retry while other requests keep their shorter timeout',async()=>{
+test('initial reads allow a cold start without extending regular writes',async()=>{
  const original=globalThis.setTimeout,delays=[];globalThis.setTimeout=(callback,delay,...args)=>{delays.push(delay);return original(callback,delay,...args);};
  try{const client=createAuthClient({baseUrl:'/api',origin,fetcher:async url=>response(url.endsWith('/session')?{user:null,csrfToken:'token'}:{text:'Answer',source:'gemini'})});
- await client.api('/api/assistant/chat',{method:'POST',timeoutMs:30000,body:{message:'hello'}});await client.api('/api/catalogue');assert.deepEqual(delays,[12000,30000,12000]);
+ await client.api('/api/assistant/chat',{method:'POST',timeoutMs:30000,body:{message:'hello'}});await client.api('/api/catalogue');assert.deepEqual(delays,[110000,30000,110000]);
  }finally{globalThis.setTimeout=original;}
+});
+
+test('an HTML edge response keeps its HTTP 429 status', async () => {
+  const client = createAuthClient({
+    baseUrl: '/',
+    origin,
+    fetcher: async () => new Response('<h1>Please wait</h1>', { status: 429 })
+  });
+  await assert.rejects(client.config(), { code: 'RATE_LIMITED', status: 429 });
 });

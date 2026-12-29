@@ -18,7 +18,7 @@ RUN mvn -B -Dmaven.test.skip=true package
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=backend /build/backend/target/edgemart-backend-0.0.1-SNAPSHOT.jar app.jar
-ENV SESSION_COOKIE_SECURE=true SESSION_COOKIE_SAME_SITE=lax JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=55.0"
+ENV SESSION_COOKIE_SECURE=true SESSION_COOKIE_SAME_SITE=lax JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=55.0 -XX:TieredStopAtLevel=1"
 USER 10001
 EXPOSE 8081
 ENTRYPOINT ["java", "-jar", "app.jar"]

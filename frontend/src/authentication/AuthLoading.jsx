@@ -7,11 +7,11 @@ export default function AuthLoading({ dashboard }) {
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
-        height: dashboard ? '60vh' : '100vh',
+        minHeight: dashboard ? '60vh' : '100vh',
         fontFamily: 'sans-serif'
       }}
     >
-      <div style={{ textAlign: 'center' }}>
+      <div role="status" style={{ textAlign: 'center' }}>
         <div
           style={{
             width: '40px',
@@ -23,7 +23,7 @@ export default function AuthLoading({ dashboard }) {
             margin: '0 auto 16px'
           }}
         />
-        <p>{dashboard ? 'Loading dashboard...' : 'Loading session...'}</p>
+        <p>{dashboard ? 'Loading your dashboard…' : 'Connecting to EdgeMart…'}</p>
       </div>
     </div>
   );
