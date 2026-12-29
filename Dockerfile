@@ -10,10 +10,10 @@ RUN npm run build
 
 FROM maven:3.9-eclipse-temurin-21 AS backend
 WORKDIR /build/backend
-COPY backend/pom.xml ./
+COPY backend/pom.xml backend/maven-central-mirror.xml ./
 COPY backend/src ./src
 COPY --from=frontend /build/frontend/dist ./src/main/resources/static
-RUN mvn -B -Dmaven.test.skip=true package
+RUN mvn -B -C --settings maven-central-mirror.xml -Dmaven.test.skip=true package
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
