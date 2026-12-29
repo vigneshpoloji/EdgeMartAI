@@ -171,7 +171,7 @@ export default function ElectronicsDashboard({ onBackToLanding }) {
   function notify(text) { setNotice(text); }
   function eventState(old, text) { return { ...old, notifications: [{ id: uid(), text, date: new Date().toISOString(), read: false }, ...old.notifications].slice(0, 50) }; }
   function saveProduct(id) { setState(old => ({ ...old, wishlist: old.wishlist.includes(id) ? old.wishlist.filter(x => x !== id) : [...old.wishlist, id] })); }
-  function add(product, variant = variants(product)[0].name, quantity = 1) { setState(old => ({ ...old, cart: addLine(old.cart, product, variant, quantity) })); notify(`${product.brand} added to cart`); }
+  function add(product, variant = variants(product)[0].name, quantity = 1) { setState(old => ({ ...old, cart: addLine(old.cart, product, variant, quantity) })); notify(`${product.name} added to cart`); }
   function changeQuantity(key, change) { setState(old => ({ ...old, cart: old.cart.flatMap(line => cartKey(line) !== key ? [line] : Number(line.quantity) + change <= 0 ? [] : [{ ...line, quantity: Math.min(10, Number(line.quantity) + change) }]) })); }
   function removeLine(key) { setState(old => ({ ...old, cart: old.cart.filter(line => cartKey(line) !== key) })); }
   function moveLater(line) { setState(old => ({ ...old, cart: old.cart.filter(x => cartKey(x) !== line.key), later: addLine(old.later, line, line.variant, line.quantity) })); notify('Moved to save for later'); }
