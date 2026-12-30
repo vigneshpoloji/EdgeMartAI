@@ -1,3 +1,4 @@
+import { orderNotice } from '../../checkout/orderNotice';
 import useCatalogueCart from '../../sellers/useCatalogueCart';
 import useBuyerCatalogue from '../../sellers/useBuyerCatalogue';
 import { DepartmentOffers, DeliveryEstimate } from '../../components/ShoppingBenefits';
@@ -1052,8 +1053,7 @@ export default function FoodDashboard({ onBackToLanding }) {
               <span>03</span>
               <h3>Take a seat.</h3>
               <p>
-                Review your order and explore the demo checkout. No real payment or
-                delivery.
+                Review the items, delivery fees and total before confirming.
               </p>
             </article>
           </div>
@@ -1072,7 +1072,7 @@ export default function FoodDashboard({ onBackToLanding }) {
           <button onClick={() => setPanel('guide')}>
             Ordering & ingredients guide
           </button>
-          <small>EdgeMart food catalogue · Demo ordering experience</small>
+          <small>EdgeMart food catalogue</small>
         </div>
         <span className="sc-footer-star" aria-hidden="true">
           
@@ -1226,8 +1226,7 @@ export default function FoodDashboard({ onBackToLanding }) {
                   <strong>{money(total)}</strong>
                 </div>
                 <p>
-                  Delivery fees, tips and discounts appear in the shared demo
-                  checkout. Your meals stay saved if you leave it.
+                  Review delivery fees, tips and discounts at checkout.
                 </p>
                 <button
                   className="sc-primary sc-full"
@@ -1235,7 +1234,7 @@ export default function FoodDashboard({ onBackToLanding }) {
                 >
                   Continue to checkout <ArrowRight size={18} />
                 </button>
-                <small>No real order, payment or delivery is placed.</small>
+                <small>{orderNotice}</small>
               </div>
             </>
           )}
@@ -1308,14 +1307,8 @@ export default function FoodDashboard({ onBackToLanding }) {
             <article>
               <HelpCircle />
               <div>
-                <h3>A demonstration of checkout.</h3>
-                <p>
-                  The existing five-step checkout lets you explore address, food
-                  preferences, payment and tracking screens. Its timing, delivery,
-                  payment and compliance information is demonstration data. No real
-                  order is sent and your basket is preserved when you close or
-                  cancel.
-                </p>
+                <h3>How checkout works</h3>
+                <p>{orderNotice}</p>
               </div>
             </article>
           </div>

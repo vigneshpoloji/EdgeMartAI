@@ -1,3 +1,4 @@
+import { orderNotice } from '../../checkout/orderNotice';
 import useCatalogueCart from '../../sellers/useCatalogueCart';
 import useBuyerCatalogue from '../../sellers/useBuyerCatalogue';
 import { DepartmentOffers, DeliveryEstimate } from '../../components/ShoppingBenefits';
@@ -1143,8 +1144,7 @@ export default function JewelleryDashboard({ onBackToLanding }) {
                   <strong>{money(subtotal)}</strong>
                 </div>
                 <p>
-                  Review delivery charges and apply your offer in the shared
-                  discounts. No real payment or order is created.
+                  {orderNotice}
                 </p>
                 <button
                   className="aj-button aj-button-dark"
@@ -1299,7 +1299,7 @@ export default function JewelleryDashboard({ onBackToLanding }) {
               ],
               [
                 'Does checkout place a real order?',
-                'Checkout opens EdgeMart’s existing simulated shopping flow. Its payment and order stages are demonstrations. No real order, payment, appointment or delivery is created. Closing checkout keeps your selection in the bag.',
+                orderNotice,
               ],
             ].map(([title, text]) => (
               <details className="aj-accordion" key={title}>

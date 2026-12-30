@@ -1,3 +1,4 @@
+import { orderNotice } from '../../checkout/orderNotice';
 import useCatalogueCart from '../../sellers/useCatalogueCart';
 import useBuyerCatalogue from '../../sellers/useBuyerCatalogue';
 import { DepartmentOffers, DeliveryEstimate } from '../../components/ShoppingBenefits';
@@ -331,7 +332,7 @@ export default function PharmacyDashboard({ onBackToLanding }) {
   const add = product => {
     if(product.inStock===false)return;
     if ((cart[product.id] || 0) >= 20) {
-      setToast('The demo cart limit is 20 packs per item.');
+      setToast('The cart limit is 20 packs per item.');
       return;
     }
     changeQuantity(product.id, 1);
@@ -406,7 +407,7 @@ export default function PharmacyDashboard({ onBackToLanding }) {
     if (!lines.length) return;
     if (hasRx && !rxFile) {
       setRxError(
-        'Select a file for the Rx-labelled items before continuing with this demo.'
+        'Select a file for the Rx-labelled items before continuing to checkout.'
       );
       setPanel({ kind: 'rx', checkout: true });
       return;
@@ -974,7 +975,7 @@ export default function PharmacyDashboard({ onBackToLanding }) {
             <span>03</span>
             <h3>Keep it together</h3>
             <p>
-              Save favourites and review your whole cart before demo checkout.
+              Save favourites and review your whole cart before checkout.
             </p>
           </div>
         </section>
@@ -1188,7 +1189,7 @@ export default function PharmacyDashboard({ onBackToLanding }) {
               <p>Choose a clear file to preview in this session.</p>
               <span>02</span>
               <p>
-                The demo checks the file format and size, not medical validity.
+                This preview checks only the file format and size.
               </p>
               <span>03</span>
               <p>
@@ -1270,7 +1271,7 @@ export default function PharmacyDashboard({ onBackToLanding }) {
                     <small>
                       {rxFile
                         ? 'View your file preview'
-                        : 'Select a prescription file for the demo'}
+                        : 'Select a file for local preview'}
                     </small>
                   </span>
                   <ArrowRight size={15} />
@@ -1286,9 +1287,7 @@ export default function PharmacyDashboard({ onBackToLanding }) {
                   <span>{money(savings)}</span>
                 </div>
                 <p>
-                  Checkout is a simulation. Its delivery charges and discounts
-                  are calculated in the demo. No real order, payment or
-                  pharmacist review occurs.
+                  {orderNotice} A local prescription preview does not send the file to a pharmacist.
                 </p>
                 <button
                   className="lc-button lc-button-dark lc-full"
@@ -1336,7 +1335,7 @@ export default function PharmacyDashboard({ onBackToLanding }) {
               ],
               [
                 'What does the Rx label mean here?',
-                'The Rx flag is supplied by the existing product catalogue. For this demo, Rx-labelled cart items require a locally selected file before checkout. The file format check is not prescription approval or a clinical review.',
+                'The Rx flag is supplied by the existing product catalogue. Rx-labelled cart items require a locally selected file before checkout. The file format check is not prescription approval or a clinical review.',
               ],
               [
                 'Where does my prescription file go?',
@@ -1352,7 +1351,7 @@ export default function PharmacyDashboard({ onBackToLanding }) {
               ],
               [
                 'Does checkout create an order?',
-                'Checkout opens the existing EdgeMart demonstration. No real payment, order, delivery or pharmacist review is performed. Closing or cancelling the demo keeps your cart.',
+                orderNotice + ' Selecting a file does not submit it for pharmacist review.',
               ],
             ].map(([title, text]) => (
               <details className="lc-accordion" key={title}>

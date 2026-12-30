@@ -1,3 +1,4 @@
+import { orderNotice } from '../../checkout/orderNotice';
 import useCatalogueCart from '../../sellers/useCatalogueCart';
 import useBuyerCatalogue from '../../sellers/useBuyerCatalogue';
 import { DepartmentOffers, DeliveryEstimate } from '../../components/ShoppingBenefits';
@@ -1183,8 +1184,7 @@ export default function FruitsDashboard({ onBackToLanding }) {
                 Continue to checkout <ArrowRight size={17} />
               </button>
               <p className="of-checkout-note">
-                Final discounts and delivery details appear in the existing
-                checkout. Checkout currently uses the app's demo order flow.
+                {orderNotice}
               </p>
               <button className="of-text-button" onClick={() => setCart({})}>
                 <Trash2 size={14} /> Clear basket
@@ -1293,7 +1293,7 @@ export default function FruitsDashboard({ onBackToLanding }) {
             },
             {
               title: 'How does checkout work?',
-              text: 'Your basket is sent to the existing checkout as one bundle with all pack names and quantities. The current checkout demonstrates address, payment, and delivery stages; it does not connect to a live payment or order service.',
+              text: orderNotice,
             },
           ].map(faq => (
             <details className="of-faq" key={faq.title}>

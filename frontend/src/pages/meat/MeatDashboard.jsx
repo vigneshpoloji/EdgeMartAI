@@ -1,3 +1,4 @@
+import { orderNotice } from '../../checkout/orderNotice';
 import useCatalogueCart from '../../sellers/useCatalogueCart';
 import useBuyerCatalogue from '../../sellers/useBuyerCatalogue';
 import { DepartmentOffers, DeliveryEstimate } from '../../components/ShoppingBenefits';
@@ -469,8 +470,7 @@ export default function MeatDashboard({ onBackToLanding }) {
               <span>{money(savings)}</span>
             </div>
             <p>
-              Delivery and discounts appear in demo checkout. No real order or
-              payment is created.
+              {orderNotice}
             </p>
             <button
               className="et-button et-button-orange et-full"
@@ -1215,7 +1215,7 @@ export default function MeatDashboard({ onBackToLanding }) {
               ],
               [
                 'Does checkout place a real order?',
-                'Checkout opens the existing EdgeMart simulation. Its charges, discounts, delivery and cold-chain steps are demonstration screens. No actual order or payment occurs. Closing or cancelling the demo keeps your cut list.',
+                orderNotice,
               ],
             ].map(([title, text]) => (
               <details className="et-accordion" key={title}>

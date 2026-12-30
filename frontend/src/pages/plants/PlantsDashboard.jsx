@@ -1,3 +1,4 @@
+import { orderNotice } from '../../checkout/orderNotice';
 import useCatalogueCart from '../../sellers/useCatalogueCart';
 import useBuyerCatalogue from '../../sellers/useBuyerCatalogue';
 import { DepartmentOffers, DeliveryEstimate } from '../../components/ShoppingBenefits';
@@ -1545,7 +1546,7 @@ export default function PlantsDashboard({ onBackToLanding }) {
             Care, sources & ordering
           </button>
           <small>
-            EdgeMart plants & garden · Demo shopping experience
+            EdgeMart plants & garden
           </small>
         </div>
         <Leaf size={65} className="rr-footer-leaf" />
@@ -1887,8 +1888,7 @@ export default function PlantsDashboard({ onBackToLanding }) {
                   <strong>{money(subtotal)}</strong>
                 </div>
                 <p>
-                  Fees and the existing promotional discount are shown
-                  separately in the shared demo checkout.
+                  Review fees and discounts at checkout.
                 </p>
                 <button
                   className="rr-primary rr-full"
@@ -1897,8 +1897,7 @@ export default function PlantsDashboard({ onBackToLanding }) {
                   Continue to checkout <ArrowRight size={17} />
                 </button>
                 <small>
-                  No real payment, order or delivery. Your basket stays saved
-                  when you leave.
+                  {orderNotice}
                 </small>
               </div>
             </>
@@ -2050,14 +2049,8 @@ export default function PlantsDashboard({ onBackToLanding }) {
             <article>
               <CircleHelp />
               <div>
-                <h3>A preview of ordering.</h3>
-                <p>
-                  The shared five-step checkout is a demonstration. No payment,
-                  live delivery, health guarantee, support service or
-                  subscription is activated. Its address, crating, insurance,
-                  promotion and tracking screens show existing demo data.
-                  Closing or cancelling preserves your basket.
-                </p>
+                <h3>How checkout works</h3>
+                <p>{orderNotice} Buying a plant does not start a subscription.</p>
               </div>
             </article>
             <article>

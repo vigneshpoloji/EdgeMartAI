@@ -1,3 +1,4 @@
+import { orderNotice } from '../../checkout/orderNotice';
 import useCatalogueCart from '../../sellers/useCatalogueCart';
 import useBuyerCatalogue from '../../sellers/useBuyerCatalogue';
 import { DepartmentOffers, DeliveryEstimate } from '../../components/ShoppingBenefits';
@@ -1354,8 +1355,7 @@ export default function GroceriesDashboard({ onBackToLanding }) {
                   </p>
                 )}
                 <p>
-                  Delivery and discounts appear in the existing demo checkout.
-                  No real order or payment is created.
+                  {orderNotice}
                 </p>
                 <button
                   className="pc-button pc-button-blue pc-full"
@@ -1685,7 +1685,7 @@ export default function GroceriesDashboard({ onBackToLanding }) {
               ],
               [
                 'How does the basket budget work?',
-                'Choose a limit between ₹1 and ₹1,00,000. The budget bar compares your product subtotal against that limit. Delivery charges and demo discounts are excluded. This is a personal shopping tool, with no credit or payment feature.',
+                'Choose a limit between ₹1 and ₹1,00,000. The budget bar compares your product subtotal against that limit. Delivery charges and checkout discounts are excluded. This is a personal shopping tool, with no credit or payment feature.',
               ],
               [
                 'What is a shelf edit?',
@@ -1697,7 +1697,7 @@ export default function GroceriesDashboard({ onBackToLanding }) {
               ],
               [
                 'What is saved and what does checkout do?',
-                'Basket quantities, favourites, checklist entries and your chosen budget stay in this browser when local storage is available. They are not synced to an account. Checkout opens the existing EdgeMart simulation, with demonstration charges and delivery screens. No real order or payment occurs. Closing or cancelling preserves your basket.',
+                'Basket quantities, favourites, checklist entries and your chosen budget stay in this browser when local storage is available. They are not synced to an account. ' + orderNotice,
               ],
             ].map(([title, text]) => (
               <details key={title}>

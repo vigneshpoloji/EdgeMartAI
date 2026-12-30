@@ -1,3 +1,4 @@
+import { orderNotice } from '../../checkout/orderNotice';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 //  Correct (goes up to /src/ and then into /api/):
 import { pruneCatalogueCart } from '../../sellers/catalogue-cart.js';
@@ -261,7 +262,7 @@ export default function BooksDashboard({
       name: saved.bag.map(line => `${line.quantity} × ${byId(line.id).name}`).join(' | '),
       price: subtotal,
       image: '',
-      description: 'Complete book bag · demo checkout'
+      description: 'Complete book bag'
     });
   }
 
@@ -606,7 +607,7 @@ export default function BooksDashboard({
             <article><Bookmark size={23} /><div><h3>A shelf that belongs to you.</h3><p>Add any catalogue book to your personal reading plan. Choose To read, Reading or Finished, enter progress and save a short note. Finished books show 100% and their progress control is locked until you change the status. Shelf entries are separate from purchases.</p></div></article>
             <article><ShoppingBag size={23} /><div><h3>Your bag keeps the whole stack.</h3><p>Copies of the same title combine up to 20. Change quantities or remove a title in the bag. All titles, quantities and their combined subtotal go to the shared checkout. Closing checkout preserves the bag; saving a preview clears the checked-out bag.</p></div></article>
             <article><Heart size={23} /><div><h3>Saved here, for your next visit.</h3><p>Favourites, bag, reading notes and progress are stored only in this browser when local storage is available. They do not sync with accounts or send notifications.</p></div></article>
-            <article><div><h3>A preview of ordering.</h3><p>The shared EdgeMart checkout includes your full bag, address and delivery preferences, payment choices and a preview receipt. No money is collected or order sent to a retailer. Saved previews appear in Preview orders across all departments.</p></div></article>
+            <article><div><h3>How checkout works</h3><p>{orderNotice}</p></div></article>
           </div>
         </Modal>
       )}
