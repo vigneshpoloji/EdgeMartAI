@@ -1611,6 +1611,9 @@ footer > span {
 }
 
 @media (max-width: 1024px) {
+  footer { flex-wrap: wrap; gap: 14px 22px; }
+  footer > a, footer > span { white-space: nowrap; }
+  footer p { margin-block: 0; }
   .marketplace-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sticky-container { grid-template-columns: 1fr; }
   .sticky-visual-wrapper { display: none; }
@@ -1628,6 +1631,26 @@ footer > span {
 @media (max-width: 600px) {
   .header-actions-group { gap: 7px; }
   .header-actions-group a { font-size: 10px; padding: 9px 12px; }
+  .hero { overflow-x: clip; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  h1 { font-size: clamp(54px, 17vw, 72px); }
+  .hero-meta { gap: 10px; font-size: 9px; letter-spacing: .9px; }
+  .hero-art { margin-inline: 8px; }
+  .hero-deal-badge { left: 0; top: 0; max-width: 70%; font-size: 10px; padding: 8px 10px; }
+  .round-stamp { top: 10px; right: 0; width: 76px; height: 76px; }
+  .photo-fruit { right: 3%; }
+  .section-heading { flex-direction: column; align-items: flex-start; gap: 15px; margin-bottom: 26px; }
+  .department-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .department-card { min-width: 0; }
+  .card-caption { padding-top: 14px; gap: 8px; }
+  footer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; }
+  footer > a { display: flex; align-items: center; min-height: 40px; white-space: normal; }
+  footer .brand, footer > p, footer > span { grid-column: 1 / -1; }
+  footer > span { margin-top: 12px; }
+}
+@media (max-width: 389px) {
+  .header-actions-group { display: grid; grid-template-columns: repeat(2, 1fr); width: 100%; }
+  .header-actions-group a { justify-content: center; min-height: 36px; }
 }
   </style>
 </head>
