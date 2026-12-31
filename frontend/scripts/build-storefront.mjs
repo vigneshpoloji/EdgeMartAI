@@ -22,6 +22,7 @@ await build({
         const app = appUrl.origin;
         return html
           .replaceAll('href="./?', 'href="' + app + '/?')
+          .replaceAll('href="/external-deals.html"', 'href="' + app + '/external-deals.html"')
           .replaceAll('href="/delivery"', 'href="' + app + '/delivery"')
           .replaceAll('href="landing.html"', 'href="/"')
           .replace('<div id="landing-account"></div>',

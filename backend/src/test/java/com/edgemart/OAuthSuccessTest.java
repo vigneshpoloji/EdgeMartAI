@@ -87,4 +87,17 @@ class OAuthSuccessTest {
     oauthFailure=new ApiException(409,"ACCOUNT_LINK_MISMATCH","Private provider details");handler.onAuthenticationSuccess(request,response,google(true));
     assertEquals("http://localhost:5173/?auth=login&oauthError=account_link_mismatch",response.getRedirectedUrl());assertEquals(account.id,request.getSession().getAttribute("accountId"));assertNull(request.getSession().getAttribute("oauthMode"));
   }
+  @Test
+  void affiliateLoginReturnsToTheSameStoreOnly() throws Exception {
+    String base = "http://localhost:5173";
+    String store = base + "/external-deals.html";
+    assertEquals(store, handler.returnTo(store));
+    assertEquals(base + "/landing.html", handler.returnTo("https://elsewhere.example/external-deals.html"));
+    assertEquals(base + "/landing.html", handler.returnTo(store + "?next=/"));
+    var request = new MockHttpServletRequest();
+    request.getSession().setAttribute("oauthReturnTo", handler.returnTo(store));
+    var response = new MockHttpServletResponse();
+    handler.onAuthenticationSuccess(request, response, google(true));
+    assertEquals(store, response.getRedirectedUrl());
+  }
 }

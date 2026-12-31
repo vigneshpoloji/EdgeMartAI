@@ -101,3 +101,12 @@ test('an HTML edge response keeps its HTTP 429 status', async () => {
   });
   await assert.rejects(client.config(), { code: 'RATE_LIMITED', status: 429 });
 });
+test('affiliate login only returns to the exact store page on this origin', () => {
+  const base = 'https://shop.example.test';
+  const store = '/external-deals.html';
+  assert.equal(safeReturnTo(store, base), store);
+  assert.equal(safeReturnTo(base + store, base), store);
+  for (const bad of ['https://another.example' + store, '//other.test' + store, store + '?next=/other', store + '#link']) {
+    assert.equal(safeReturnTo(bad, base), '/landing.html');
+  }
+});

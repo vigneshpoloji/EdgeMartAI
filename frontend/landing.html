@@ -1652,6 +1652,31 @@ footer > span {
   .header-actions-group { display: grid; grid-template-columns: repeat(2, 1fr); width: 100%; }
   .header-actions-group a { justify-content: center; min-height: 36px; }
 }
+  /* Keep all four store actions together while the account and search controls wrap. */
+@media (max-width: 1160px) {
+  .site-header { flex-wrap: wrap; gap: 12px; }
+  .site-header .department-search { order: 3; flex-basis: 100%; max-width: none; }
+}
+@media (max-width: 945px) {
+  .site-header { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .site-header .brand { grid-column: 1 / 3; }
+  .site-header .header-actions-group { display: contents; }
+  .site-header #landing-account, .site-header .header-actions-group > a:nth-child(5) {
+    grid-area: 1 / 3 / 2 / 5; justify-self: end;
+  }
+  .site-header .department-search { grid-column: 1 / -1; }
+  .site-header .header-contact-btn { justify-content: center; padding-inline: 6px; }
+}
+@media (max-width: 540px) {
+  .site-header .header-contact-btn { grid-column: span 2; }
+  .site-header .header-actions-group > a:nth-child(5) { grid-column: 3 / 5; }
+}
+@media (max-width: 389px) {
+  .site-header .brand { font-size: 21px; gap: 4px; }
+  .site-header .brand img { width: 30px; height: 30px; }
+  .site-header #landing-account .em-profile-auth { gap: 4px; }
+  .site-header #landing-account .em-profile-auth a { padding-inline: 7px; }
+}
   </style>
 </head>
 
@@ -1677,6 +1702,7 @@ footer > span {
 
     <!-- Header Actions: Contact Us + Login / Sign Up Button -->
     <div class="header-actions-group">
+      <a class="header-contact-btn" href="/external-deals.html">Affiliate Store</a>
       <a class="header-contact-btn" href="./?seller=signup&department=electronics">Sell with us</a>
       <a class="header-contact-btn" href="/delivery">Deliver with us</a>
       <a class="header-contact-btn" href="#contact">

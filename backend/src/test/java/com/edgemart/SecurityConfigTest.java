@@ -183,4 +183,10 @@ class SecurityConfigTest {
       return saved;
     }
   }
+  @Test
+  void affiliateStoreIsNotPublic() throws Exception {
+    mvc.perform(get("/external-deals.html").servletPath("/external-deals.html"))
+        .andExpect(status().is3xxRedirection())
+        .andExpect(redirectedUrl("/?auth=login&returnTo=%2Fexternal-deals.html"));
+  }
 }

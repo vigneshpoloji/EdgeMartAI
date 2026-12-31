@@ -3,6 +3,7 @@ export const AUTH_MODES = ['login', 'signup'];
 export function safeReturnTo(value, origin) {
   try {
     const url = new URL(value || '/landing.html', origin);
+    if (url.href === new URL('/external-deals.html', origin).href) return '/external-deals.html';
     if (url.origin !== origin || url.username || url.password || !['/', '/index.html'].includes(url.pathname)) return '/landing.html';
     const department = url.searchParams.get('department');
     if (DEPARTMENT_IDS.includes(department) && ['login','signup','dashboard'].includes(url.searchParams.get('seller'))) return `/?seller=${url.searchParams.get('seller')}&department=${department}`;

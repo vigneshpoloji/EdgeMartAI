@@ -47,6 +47,7 @@ public class OAuthSuccess implements AuthenticationSuccessHandler {
   }
 
   public String returnTo(String value) {
+    if ((frontend + "/external-deals.html").equals(value)) return frontend + "/external-deals.html";
     try {
       java.net.URI u = java.net.URI.create(value), base = java.net.URI.create(frontend);
       if (!Objects.equals(u.getScheme(), base.getScheme())

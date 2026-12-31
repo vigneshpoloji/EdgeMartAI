@@ -63,7 +63,7 @@ function App() {
   if (!route.mode && !route.department) return null;
   if (auth.loading) return <AuthLoading />;
   const name = route.department || new URL(route.returnTo, window.location.origin).searchParams.get('department');
-  if (route.mode || !auth.canAccessDashboards) return <AuthPage mode={route.mode || 'login'} returnTo={route.returnTo} departmentName={name} onModeChange={mode => {
+  if (route.mode || !auth.canAccessDashboards) return <AuthPage mode={route.mode || 'login'} returnTo={route.returnTo} departmentName={route.returnTo === '/external-deals.html' ? 'Affiliate Store' : name} onModeChange={mode => {
     const params = new URLSearchParams({
       auth: mode,
       returnTo: route.returnTo
