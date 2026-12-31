@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { externalLink, recommendationValues, emptyRecommendation } from './external.model.js';
+import { amazonSearchTag, externalLink, recommendationValues, emptyRecommendation } from './external.model.js';
 
 const amazon =
   'https://www.amazon.in/A-Book/dp/B000000001/ref=abc?linkCode=ll1&tag=sample-21&language=en_IN';
@@ -49,4 +49,16 @@ test('original content works before enrolment and a link requires confirmation',
     recommendationValues({ ...form, link: amazon, confirmAffiliate: true }).link,
     amazon,
   );
+});
+
+test('Amazon search uses one validated public tag and ignores other parameters', () => {
+  const item = { merchant: 'amazon', link: amazon };
+  assert.equal(amazonSearchTag([item, item, { merchant: 'flipkart', link: flipkart }]), 'sample-21');
+  assert.equal(amazonSearchTag([{ ...item, status: 'published' }]), 'sample-21');
+  assert.equal(amazonSearchTag([{ ...item, status: 'draft' }]), '');
+  assert.equal(amazonSearchTag([item, { ...item, link: amazon.replace('sample-21', 'other-21') }]), '');
+  for (const link of ['', flipkart, amazon + '&tag=duplicate', amazon.replace('amazon.in', 'amazon.in.invalid')]) {
+    assert.equal(amazonSearchTag([{ merchant: 'amazon', link }]), '');
+  }
+  assert.equal(amazonSearchTag([]), '');
 });

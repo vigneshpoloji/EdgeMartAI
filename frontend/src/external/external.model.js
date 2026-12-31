@@ -66,3 +66,14 @@ export const emptyRecommendation = () => ({
   status: 'draft',
   confirmAffiliate: false,
 });
+
+// Reuse only the validated public tag. Never forward a product URL or its other parameters.
+export function amazonSearchTag(entries) {
+  const tags = new Set();
+  for (const entry of entries) {
+    if (entry.merchant !== 'amazon' || (entry.status && entry.status !== 'published')) continue;
+    const link = externalLink('amazon', entry.link);
+    if (link) tags.add(new URL(link).searchParams.get('tag'));
+  }
+  return tags.size === 1 ? tags.values().next().value : '';
+}

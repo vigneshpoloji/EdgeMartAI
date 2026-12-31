@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
+import { AmazonSearch } from "./AmazonSearch.jsx";
 import { createRoot } from "react-dom/client";
 import { ArrowUpRight, BookOpen, RefreshCw } from "lucide-react";
 import { SELLER_DEPARTMENTS } from "../sellers/departments.js";
-import { externalLink, merchantName } from "./external.model.js";
+import { amazonSearchTag, externalLink, merchantName } from "./external.model.js";
 import "./external-deals.css";
 
 export function RecommendationCard({ entry }) {
@@ -82,6 +83,7 @@ export function ExternalDealsPage() {
       (merchant === "all" || merchant === e.merchant) &&
       (department === "all" || department === e.department),
   );
+  const searchTag = amazonSearchTag(entries);
   const amazonLinks = entries.some(
     (e) => e.merchant === "amazon" && externalLink(e.merchant, e.link),
   );
@@ -131,6 +133,7 @@ export function ExternalDealsPage() {
         </section>
         <section id="recommendations">
           <div className="external-toolbar">
+            <AmazonSearch tag={searchTag} />
             <div className="external-filters">
               <label>
                 Department
