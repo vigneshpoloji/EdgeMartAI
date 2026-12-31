@@ -1,0 +1,152 @@
+[
+  {
+    "asin": "1847941834",
+    "department": "books",
+    "name": "Atomic Habits · James Clear",
+    "description": "Choose this if you keep making plans that fall apart on a busy weekday. Try one small experiment alongside the book. Put a notebook beside your charger and write one sentence each time you plug in your phone. If the hard part is protecting an hour you already set aside, Deep Work may be a better first read."
+  },
+  {
+    "asin": "0349413681",
+    "department": "books",
+    "name": "Deep Work · Cal Newport",
+    "description": "For students or developers who spend a whole evening at a laptop and finish very little. Start by picking one concrete result for a study block, such as getting a failing test to pass. If your work involves frequent support requests, agree on a short quiet window with your team before trying a long session."
+  },
+  {
+    "asin": "9390166268",
+    "department": "books",
+    "name": "The Psychology of Money · Morgan Housel",
+    "description": "A good book-club pick for people who grew up with very different attitudes to money. Ask each reader what their family considered an unnecessary expense and how that changed over time. The short essays lend themselves to a chapter at a time. Readers looking for a spreadsheet tutorial should choose a practical workbook."
+  },
+  {
+    "asin": "8173711461",
+    "department": "books",
+    "name": "Wings of Fire · A. P. J. Abdul Kalam with Arun Tiwari",
+    "description": "For a student curious about the people behind Indian aerospace projects. Read with a sheet of paper divided into two columns. Record one technical obstacle on the left and the person or team that helped resolve it on the right. Check that the listing names Kalam and Tiwari, since several unrelated books share this title."
+  },
+  {
+    "asin": "8172234988",
+    "department": "books",
+    "name": "The Alchemist · Paulo Coelho",
+    "description": "Choose this for a short shared read if your group enjoys debating a character’s choices. Pause when Santiago has a reason to stay where he is, and ask what would make leaving worth the risk. Readers who prefer detailed historical settings or complex subplots may find the fable quite spare."
+  },
+  {
+    "asin": "0135957052",
+    "department": "books",
+    "name": "The Pragmatic Programmer · 20th Anniversary Edition",
+    "description": "A useful next step once you have a small working project. Pick a change you once had to make in three files, then see whether a single definition could have prevented that repetition. Choose this for decisions about everyday development habits. For a closer look at names and functions, consider Clean Code."
+  },
+  {
+    "asin": "0132350882",
+    "department": "books",
+    "name": "Clean Code · Robert C. Martin",
+    "description": "Best read beside a project you can safely change. Choose one confusing function, write a test that records what it does, and try two clearer names before splitting it up. Ask a teammate which version they can explain more quickly. The examples are easiest to follow with some Java experience."
+  },
+  {
+    "asin": "9351102017",
+    "department": "books",
+    "name": "Learning Python · Fifth edition, Indian print",
+    "description": "A detailed reference for readers who enjoy asking why a program behaves a certain way. Try assigning one list to two names and predicting what happens when you change an element. This is an older edition. Check examples against your installed Python version, especially if you need current tooling or newer syntax."
+  },
+  {
+    "asin": "9352135245",
+    "department": "books",
+    "name": "Designing Data-Intensive Applications · Indian print",
+    "description": "For backend developers who have already built a database-backed app. Sketch what happens if a shopper submits an order, loses the connection and tries again. Follow the order through storage, replication and recovery while reading. This selection is the first edition, so compare editions if you are following a recent course."
+  },
+  {
+    "asin": "9355420900",
+    "department": "books",
+    "name": "Head First Java · Third edition, Indian print",
+    "description": "Start here if you prefer diagrams and short exercises while learning Java. After each chapter, extend a tiny shopping basket program with a product, a quantity or a discount rule. If you can already model these objects and want to improve an existing codebase, The Pragmatic Programmer may be more useful."
+  },
+  {
+    "asin": "B0DSKNKCYX",
+    "department": "electronics",
+    "name": "Samsung Galaxy S25 Ultra 5G",
+    "description": "Before paying for a large phone, try writing a shopping list on a display of a similar size. If you enjoy using a pen for quick notes or marking up photos, put this model on your shortlist. Compare the selected storage option with the space your current photo library takes up."
+  },
+  {
+    "asin": "B0C8HCLQVC",
+    "department": "electronics",
+    "name": "Canon EOS R100 and RF-S 18–45 mm kit",
+    "description": "A starting point for someone moving from a phone to a camera with interchangeable lenses. The kit lens lets you try a wide view and a tighter portrait before buying another lens. Check the selected bundle for a memory card, and budget for one if it is missing."
+  },
+  {
+    "asin": "B0HBBTV4J4",
+    "department": "electronics",
+    "name": "Lenovo Idea Tab 11 with Tab Pen",
+    "description": "If you annotate lecture slides, try opening a full page of your usual notes on an 11-inch screen first. Confirm that the selected bundle includes the pen and that your preferred note app can export marked-up PDFs. That matters when you submit work from another device."
+  },
+  {
+    "asin": "B0FMDL81GS",
+    "department": "electronics",
+    "name": "OnePlus Nord Buds 3r",
+    "description": "For calls on a busy commute, compare recordings of the microphone outdoors. How well you hear a caller and how clearly they hear you are different questions. Check the ear tip sizes and whether the case fits the pocket where you usually carry your keys."
+  },
+  {
+    "asin": "B0F7X5FC43",
+    "department": "electronics",
+    "name": "Sony BRAVIA 2M2 · 55-inch TV",
+    "description": "Mark the screen outline on the wall with removable tape and sit where you normally watch. For a tabletop setup, compare the distance between the stand feet with your cabinet width. Count the HDMI connections you need after reserving one for a soundbar."
+  },
+  {
+    "asin": "B0CHX2F5QT",
+    "department": "electronics",
+    "name": "Apple iPhone 15 · 128 GB",
+    "description": "Start with the storage screen on your current phone. Add the space taken by offline maps, downloaded music and a month of video before choosing 128 GB. If you own older charging accessories, check their connectors before counting them as part of the new setup."
+  },
+  {
+    "asin": "B0F5W5FLPP",
+    "department": "electronics",
+    "name": "HP 15 · Ryzen 7 7735HS",
+    "description": "For a development laptop, list what stays open while you work. An editor, a browser, a database and a local server can compete for memory. Check the RAM and upgrade options for the exact model number, then compare the keyboard layout with the shortcuts you use every day."
+  },
+  {
+    "asin": "B0FM38SKN8",
+    "department": "electronics",
+    "name": "ASUS TUF A16 · GeForce RTX 4050",
+    "description": "Worth considering if you plan to run graphics projects as well as games. Look up performance for the exact laptop configuration and your preferred display resolution. If you commute with it, compare the combined weight of the laptop and power adapter with your current bag."
+  },
+  {
+    "asin": "B0CHZ38BPP",
+    "department": "electronics",
+    "name": "Samsung Galaxy Tab S9 FE",
+    "description": "For reading and sketching side by side, check how much room your usual PDF leaves for a notes window. Compare the Wi-Fi and cellular variants before ordering. If you work mostly near a phone hotspot, consider whether you would use a second data connection."
+  },
+  {
+    "asin": "B0D3J7CKFR",
+    "department": "electronics",
+    "name": "Apple Pencil Pro",
+    "description": "Check the model name and generation in your iPad settings before ordering. A similar screen size does not establish Pencil compatibility. If you mainly highlight text, compare a simpler compatible stylus with the features your drawing app actually supports."
+  },
+  {
+    "asin": "B093ZZVMVW",
+    "department": "electronics",
+    "name": "HealthSense Chef-Mate kitchen scale",
+    "description": "Put your widest mixing bowl on a sheet of paper and trace its base. Compare that outline with the scale platform so you can still read the display. For bread making, check whether the maximum weight covers the bowl, flour and water together."
+  },
+  {
+    "asin": "B09T6NW5GC",
+    "department": "electronics",
+    "name": "AGARO Grand coffee grinder",
+    "description": "Choose a grinder around your brewing method. A small morning batch for a filter and a full pot for guests call for different capacities. Check how easily you can remove leftover grounds, especially if you regularly switch between different beans."
+  },
+  {
+    "asin": "B0CNMRWFWH",
+    "department": "electronics",
+    "name": "NutriBullet personal blender",
+    "description": "For breakfast smoothies, compare the usable fill line on the included cup with your usual serving. A compact blender is convenient for one person, but repeated batches may be inconvenient for a family. Confirm which lids and cups come with the selected set."
+  },
+  {
+    "asin": "B0FDKKLYWV",
+    "department": "electronics",
+    "name": "Prestige Astra mixer grinder · 750 W",
+    "description": "Think about the smallest batch you make each week. For a little chutney, the size and shape of the smallest jar can matter more than the total number of jars. Compare the listed jar capacities with your everyday recipes and the space on your drying rack."
+  },
+  {
+    "asin": "B01LNFYCHM",
+    "department": "electronics",
+    "name": "SimpleTaste electric milk frother",
+    "description": "A handheld frother suits someone making one drink at a time. Check whether your cup leaves room for the milk to expand, and confirm the power source and cleaning instructions. If you want to heat the milk in the same appliance, compare a heated jug model."
+  }
+]
