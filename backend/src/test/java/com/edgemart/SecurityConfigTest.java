@@ -54,6 +54,9 @@ class SecurityConfigTest {
 
   @Test
   void consentPolicyPagesAndTheirStylesAreReadableWithoutSigningIn() throws Exception {
+    mvc.perform(get("/buying-guides.html"))
+        .andExpect(status().isOk())
+        .andExpect(content().string(org.hamcrest.Matchers.containsString("Buying guides")));
     mvc.perform(get("/privacy.html")).andExpect(status().isOk())
         .andExpect(content().string(org.hamcrest.Matchers.containsString("Google &amp; GitHub sign-in")));
     mvc.perform(get("/terms.html")).andExpect(status().isOk())
@@ -143,7 +146,7 @@ class SecurityConfigTest {
   @Import({SecurityConfig.class, CorsConfig.class})
   static class TestConfig implements WebMvcConfigurer {
     @Override public void addResourceHandlers(ResourceHandlerRegistry registry) {
-      registry.addResourceHandler("/privacy.html", "/terms.html", "/assets/policy.css")
+      registry.addResourceHandler("/buying-guides.html", "/privacy.html", "/terms.html", "/assets/policy.css")
           .addResourceLocations(Path.of("../frontend/public").toAbsolutePath().toUri().toString());
     }
     @Bean OAuthRegistrations providers(Environment env) { return new OAuthRegistrations(env); }
