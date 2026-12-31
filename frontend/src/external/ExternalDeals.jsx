@@ -1,3 +1,4 @@
+import { productArtwork } from './productArtwork.js';
 import { AuthProvider } from "../authentication/AuthProvider";
 import AffiliateAccess, { affiliateLogin } from "./AffiliateAccess";
 import React, { useState, useEffect } from "react";
@@ -8,40 +9,59 @@ import { SELLER_DEPARTMENTS } from "../sellers/departments.js";
 import { amazonSearchTag, externalLink, merchantName } from "./external.model.js";
 import "./external-deals.css";
 
-export function RecommendationCard({ entry }) {
+export function RecommendationCard({ entry, onEdit }) {
   const link = externalLink(entry.merchant, entry.link);
+  const art = productArtwork(entry.merchant, link);
   const dept = SELLER_DEPARTMENTS.find((item) => item.id === entry.department);
+  const merchant = merchantName(entry.merchant);
+  const destination = {
+    href: link,
+    target: '_blank',
+    rel: 'sponsored noopener',
+    referrerPolicy: 'strict-origin-when-cross-origin',
+  };
+  const clipId = React.useId();
+  const [x, y, width, height] = art ? art.viewBox.split(' ') : [];
+  const preview = art ? (
+    <svg viewBox={art.viewBox} role="img" aria-label={`Illustration of ${entry.name}`}>
+      <clipPath id={clipId}>
+        <rect x={x} y={y} width={width} height={height} />
+      </clipPath>
+      <image href={art.src} width={art.width} height={art.height} clipPath={`url(#${clipId})`} />
+    </svg>
+  ) : (
+    <BookOpen size={48} aria-hidden="true" />
+  );
   return (
     <article className="external-card">
-      <div className="external-card-top">
-        <span className="external-category">
-          {dept?.name || "Recommendation"}
-        </span>
-        <span>
-          {merchantName(entry.merchant)}
-          {link ? " · affiliate link" : ""}
-        </span>
-      </div>
-      <div className="external-symbol" aria-hidden="true">
-        {dept?.icon || "◇"}
-      </div>
-      <h2>{entry.name}</h2>
-      <p className="external-description">{entry.description}</p>
       {link ? (
-        <a
-          className="external-buy"
-          href={link}
-          target="_blank"
-          rel="sponsored noopener"
-          referrerPolicy="strict-origin-when-cross-origin"
-        >
-          Buy on {merchantName(entry.merchant)}
-          <ArrowUpRight size={17} />
+        <a className="external-art" {...destination} aria-label={`View ${entry.name} on ${merchant} (affiliate link)`}>
+          {preview}
         </a>
       ) : (
-        <p className="external-link-pending">
-          Recommendation only · purchase link coming soon
-        </p>
+        <div className="external-art">{preview}</div>
+      )}
+      <div className="external-card-top">
+        <span className="external-category">{dept?.name || 'Recommendation'}</span>
+        <span>{onEdit ? entry.status : link ? 'Affiliate link' : merchant}</span>
+      </div>
+      <h2>{link ? <a {...destination}>{entry.name}</a> : entry.name}</h2>
+      <details className="external-notes">
+        <summary>Why we picked it</summary>
+        <p className="external-description">{entry.description}</p>
+      </details>
+      {link ? (
+        <a className="external-buy" {...destination}>
+          View on {merchant}
+          <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+      ) : (
+        <p className="external-link-pending">Recommendation only · purchase link coming soon</p>
+      )}
+      {onEdit && (
+        <button className="external-secondary" onClick={() => onEdit(entry)}>
+          Edit recommendation
+        </button>
       )}
     </article>
   );
@@ -110,31 +130,10 @@ export function ExternalDealsPage() {
       </header>
       <main className="external-main">
         <section className="external-intro">
-          <span className="external-eyebrow">
-            EDGEMART / A LITTLE MORE TO DISCOVER
-          </span>
-          <h1>External deals.</h1>
-          <p>
-            Original recommendations for your everyday. Explore products from
-            Amazon.in through clearly labelled external links.
-          </p>
-          <div className="external-notice">
-            <BookOpen size={21} />
-            <div>
-              <strong>Shop with the merchant</strong>
-              <p>
-                Purchase links open the merchant’s website. The merchant
-                confirms prices and availability and handles payment, delivery
-                and returns.
-              </p>
-            </div>
-          </div>
+          <h1>Affiliate Store</h1>
           <p className="external-disclosure">
-            Affiliate links are labelled. EdgeMart may earn a commission from
-            qualifying purchases made through those links.
-            {amazonLinks && (
-              <> As an Amazon Associate I earn from qualifying purchases.</>
-            )}
+            {amazonLinks && <>As an Amazon Associate I earn from qualifying purchases. </>}
+            Product images are illustrations. Check the seller’s page for actual appearance, price and availability.
           </p>
         </section>
         <section id="recommendations">
@@ -187,7 +186,7 @@ export function ExternalDealsPage() {
               </button>
             </div>
           ) : shown.length ? (
-            <div className="external-grid">
+            <div className="external-grid" aria-label="Product recommendations">
               {shown.map((entry) => (
                 <RecommendationCard key={entry.id} entry={entry} />
               ))}
