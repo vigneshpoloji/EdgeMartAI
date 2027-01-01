@@ -29,7 +29,7 @@ public class OrderController {
     return Map.of("order", orders.cancel(accounts.current(req), id));
   }
 
-  @GetMapping("/api/orders/{id}/tracking")
+  @GetMapping({"/api/orders/{id}/progress", "/api/orders/{id}/tracking"})
   Map<String, Object> tracking(@PathVariable String id, HttpServletRequest req) {
     return orders.tracking(accounts.current(req), id);
   }
@@ -62,6 +62,16 @@ public class OrderController {
   @PostMapping("/api/driver/orders/{id}/claim")
   Map<String, Object> claim(@PathVariable String id, HttpServletRequest req) {
     return Map.of("order", orders.claim(accounts.currentDriver(req), id));
+  }
+
+  @PostMapping("/api/driver/orders/{id}/pickup")
+  Map<String, Object> pickup(@PathVariable String id, HttpServletRequest req) {
+    return Map.of("order", orders.confirmPickup(accounts.currentDriver(req), id));
+  }
+
+  @PostMapping("/api/driver/orders/{id}/dispatch")
+  Map<String, Object> dispatch(@PathVariable String id, HttpServletRequest req) {
+    return Map.of("order", orders.dispatch(accounts.currentDriver(req), id));
   }
 
   @PostMapping("/api/driver/orders/{id}/location")

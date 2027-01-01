@@ -405,6 +405,24 @@ class CommerceIntegrationTest {
     assertEquals("ready", buyer.value.get("order").get("status").asText());
     assertEquals(409, buyer.call("POST", "/api/orders/" + deliveryId + "/delivery-location", coordinates));
     assertEquals(200, driver.call("POST", "/api/driver/orders/" + deliveryId + "/claim", Map.of()));
+    String progress = "/api/orders/" + deliveryId + "/progress";
+    assertEquals(404, other.call("GET", progress, null));
+    assertEquals(200, buyer.call("GET", progress, null));
+    assertEquals("assigned", buyer.value.at("/order/status").asText());
+    assertTrue(buyer.value.get("location").isNull());
+    assertEquals(409, driver.call("POST", "/api/driver/orders/" + deliveryId + "/dispatch", Map.of()));
+    assertEquals(409, driver.call("POST", "/api/driver/orders/" + deliveryId + "/complete", Map.of("cashCollected", true)));
+    assertEquals(200, driver.call("POST", "/api/driver/orders/" + deliveryId + "/pickup", Map.of()));
+    assertEquals(200, driver.call("POST", "/api/driver/orders/" + deliveryId + "/pickup", Map.of()));
+    assertEquals(200, buyer.call("GET", progress, null));
+    assertEquals("picked_up", buyer.value.at("/order/status").asText());
+    assertEquals(200, driver.call("POST", "/api/driver/orders/" + deliveryId + "/dispatch", Map.of()));
+    assertEquals(200, driver.call("POST", "/api/driver/orders/" + deliveryId + "/dispatch", Map.of()));
+    assertEquals(200, buyer.call("GET", progress, null));
+    assertEquals("out_for_delivery", buyer.value.at("/order/status").asText());
+    List<String> stages = new ArrayList<>();
+    buyer.value.get("events").forEach(e -> stages.add(e.get("status").asText()));
+    assertEquals(List.of("confirmed", "preparing", "ready", "assigned", "picked_up", "out_for_delivery"), stages);
     assertEquals(409, buyer.call("POST", "/api/orders/" + deliveryId + "/delivery-location", coordinates));
     assertEquals(
         200,
@@ -511,6 +529,8 @@ class CommerceIntegrationTest {
     assertEquals(200, seller.call("POST", statusPath, Map.of("status", "preparing")));
     assertEquals(200, seller.call("POST", statusPath, Map.of("status", "ready")));
     assertEquals(200, driver.call("POST", "/api/driver/orders/" + id + "/claim", Map.of()));
+    assertEquals(200, driver.call("POST", "/api/driver/orders/" + id + "/pickup", Map.of()));
+    assertEquals(200, driver.call("POST", "/api/driver/orders/" + id + "/dispatch", Map.of()));
   }
 
   @BeforeEach
@@ -552,6 +572,8 @@ class CommerceIntegrationTest {
       assertNotNull(queued);assertFalse(queued.has("address"));assertTrue(queued.has("preferences"));
       assertEquals(200,driver.call("POST","/api/driver/orders/"+orderId+"/claim",Map.of()));
       assertEquals(200,driver.call("POST","/api/driver/orders/"+orderId+"/claim",Map.of()));
+      assertEquals(200, driver.call("POST", "/api/driver/orders/" + orderId + "/pickup", Map.of()));
+      assertEquals(200, driver.call("POST", "/api/driver/orders/" + orderId + "/dispatch", Map.of()));
       assertEquals(200,driver.call("POST","/api/driver/orders/"+orderId+"/location",Map.of("lat",13.083,"lng",80.27,"accuracy",12)));
       assertEquals(200,buyer.call("GET","/api/orders/"+orderId+"/tracking",null));
       assertNotNull(buyer.value.get("location"));assertFalse(buyer.value.get("location").isNull());

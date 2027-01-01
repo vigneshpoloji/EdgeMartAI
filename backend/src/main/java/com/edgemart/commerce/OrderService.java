@@ -407,7 +407,7 @@ public class OrderService {
         mongo.find(
             Query.query(
                 new Criteria().orOperator(pickups,
-                    where("status").is("out_for_delivery").and("driverId").is(a.id)))
+                    where("status").in("assigned", "picked_up", "out_for_delivery").and("driverId").is(a.id)))
                 .with(org.springframework.data.domain.Sort.by("date").descending()).limit(100),
             CommerceOrder.class));
     orders.addAll(mongo.find(Query.query(where("status").is("delivered").and("driverId").is(a.id))
@@ -456,7 +456,7 @@ public class OrderService {
   public CommerceOrder claim(Account a, String id) {
     driver(a);
     CommerceOrder o = require(id);
-    if ("out_for_delivery".equals(o.status) && a.id.equals(o.driverId)) return o;
+    if (Set.of("assigned", "picked_up", "out_for_delivery").contains(o.status) && a.id.equals(o.driverId)) return o;
     if (a.driverStoreId != null && !a.driverStoreId.equals(o.sellerId))
       throw new ApiException(403, "FORBIDDEN", "This pickup belongs to another store.");
     if (!a.driverAvailable) throw new ApiException(409, "DRIVER_OFFLINE", "Go online before accepting a new pickup.");
@@ -470,20 +470,44 @@ public class OrderService {
             .updateFirst(
                 Query.query(where("_id").is(id).and("status").is("ready")),
                 new Update()
-                    .set("status", "out_for_delivery")
+                    .set("status", "assigned")
                     .set("driverId", a.id)
                     .push(
                         "events",
                         Map.of(
-                            "status", "out_for_delivery", "created_at", Instant.now().toString())),
+                            "status", "assigned", "created_at", Instant.now().toString())),
                 CommerceOrder.class)
             .getModifiedCount()
         != 1) {
       CommerceOrder current = require(id);
-      if ("out_for_delivery".equals(current.status) && a.id.equals(current.driverId)) return current;
+      if (Set.of("assigned", "picked_up", "out_for_delivery").contains(current.status) && a.id.equals(current.driverId)) return current;
       throw new ApiException(409, "ORDER_CHANGED", "Pickup already assigned.");
     }
     return require(id);
+  }
+
+  public CommerceOrder confirmPickup(Account driver, String id) {
+    return advanceDelivery(driver, id, "assigned", "picked_up");
+  }
+
+  public CommerceOrder dispatch(Account driver, String id) {
+    return advanceDelivery(driver, id, "picked_up", "out_for_delivery");
+  }
+
+  private CommerceOrder advanceDelivery(Account account, String id, String from, String to) {
+    driver(account);
+    Query match = Query.query(where("_id").is(id).and("driverId").is(account.id).and("status").is(from));
+    Update step = new Update()
+        .set("status", to)
+        .push("events", Map.of("status", to, "created_at", Instant.now().toString()));
+    // The state change and event are atomic. A repeated tap must not add a second timestamp.
+    mongo.updateFirst(match, step, CommerceOrder.class);
+    CommerceOrder order = require(id);
+    if (!account.id.equals(order.driverId))
+      throw new ApiException(403, "FORBIDDEN", "Only the assigned driver can update this order.");
+    if (to.equals(order.status) || order.events.stream().anyMatch(event -> to.equals(event.get("status"))))
+      return order;
+    throw new ApiException(409, "ORDER_CHANGED", "Refresh your deliveries to see the current step.");
   }
 
   public void location(Account a, String id, Map<String, Object> v) {
