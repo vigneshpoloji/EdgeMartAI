@@ -5,6 +5,7 @@ RUN npm ci
 COPY frontend/index.html frontend/landing.html frontend/external-deals.html frontend/vite.config.js ./
 COPY frontend/src ./src
 COPY frontend/public ./public
+COPY backend/src/main/resources/recommendations.json /build/backend/src/main/resources/recommendations.json
 ENV VITE_AUTH_API_URL=/ VITE_API_BASE_URL=/api VITE_AUTH_PREVIEW_ENABLED=false
 RUN npm run build
 

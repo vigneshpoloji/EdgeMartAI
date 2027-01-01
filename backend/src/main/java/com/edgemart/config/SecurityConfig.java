@@ -60,6 +60,11 @@ public class SecurityConfig {
                                                   OAuthSuccess oauth, OAuth2AuthorizationRequestResolver authorizationRequests) throws Exception {
         HttpSessionCsrfTokenRepository csrfTokens = new HttpSessionCsrfTokenRepository();
         csrfTokens.setHeaderName("X-CSRF-Token");
+        String[] publicPages = {
+            "/", "/index.html", "/landing.html", "/robots.txt", "/sitemap.xml",
+            "/external-deals.html", "/buying-guides.html", "/privacy.html", "/terms.html",
+            "/assets/**", "/images/**", "/logo.svg", "/landing.js", "/favicon.ico"
+        };
         http
             .cors(cors -> cors.configurationSource(corsConfigurationSource))
             .csrf(csrf -> csrf.csrfTokenRepository(csrfTokens)
@@ -69,9 +74,9 @@ public class SecurityConfig {
             .logout(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                .requestMatchers(HttpMethod.HEAD, "/external-deals.html").permitAll()
-                .requestMatchers(HttpMethod.GET, "/robots.txt", "/sitemap.xml", "/external-deals.html").permitAll()
-                .requestMatchers(HttpMethod.GET, "/", "/index.html", "/landing.html", "/buying-guides.html", "/privacy.html", "/terms.html", "/delivery", "/delivery/login", "/delivery/signup", "/assets/**", "/images/**", "/logo.svg", "/landing.js", "/favicon.ico").permitAll()
+                .requestMatchers(HttpMethod.HEAD, publicPages).permitAll()
+                .requestMatchers(HttpMethod.GET, publicPages).permitAll()
+                .requestMatchers(HttpMethod.GET, "/delivery", "/delivery/login", "/delivery/signup").permitAll()
                 .requestMatchers("/auth/**", "/api/**", "/oauth2/**", "/login/oauth2/**", "/error").permitAll()
                 .anyRequest().authenticated()
             )

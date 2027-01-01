@@ -198,6 +198,12 @@ class SecurityConfigTest {
         .andExpect(status().isOk())
         .andExpect(content().string(org.hamcrest.Matchers.containsString("external-root")));
     mvc.perform(head("/external-deals.html")).andExpect(status().isOk());
+    mvc.perform(head("/buying-guides.html").servletPath("/buying-guides.html")).andExpect(status().isOk());
+    // The test server has no Vite output. Missing files should reach MVC instead of a login challenge.
+    for (String path : new String[] {"/robots.txt", "/sitemap.xml", "/"}) {
+      mvc.perform(head(path)).andExpect(status().isNotFound());
+    }
+    mvc.perform(head("/private-policy.html")).andExpect(status().isUnauthorized());
     mvc.perform(get("/api/external-recommendations"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.length()").value(25))

@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { storeMetadata } from './src/external/storeMetadata.js';
 import {fileURLToPath} from 'node:url';
 
 const publicSiteUrl = new URL(process.env.VITE_PUBLIC_SITE_URL || 'https://edgemartai.onrender.com/');
@@ -21,11 +22,7 @@ export default defineConfig({
       apply: 'build',
       transformIndexHtml(html, { path }) {
         if (path === '/external-deals.html') {
-          return [{
-            tag: 'link',
-            attrs: { rel: 'canonical', href: homepage + 'external-deals.html' },
-            injectTo: 'head',
-          }];
+          return storeMetadata(homepage);
         }
         if (path !== '/landing.html') return [];
 
