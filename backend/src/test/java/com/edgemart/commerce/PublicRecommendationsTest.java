@@ -2,9 +2,7 @@ package com.edgemart.commerce;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
-import org.springframework.mock.web.MockHttpServletRequest;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
@@ -12,22 +10,12 @@ class PublicRecommendationsTest {
   @Test
   void onlyConfiguredLinksAreVisible() throws Exception {
     var json = new ObjectMapper();
-    var accounts = new AccountService(null, new RateLimiter());
-    var request = new MockHttpServletRequest();
-    var store = new PublicRecommendations(json, "test-21", accounts);
-    assertThrows(ApiException.class, () -> store.published(request));
-    var member = new AccountService(null, new RateLimiter()) {
-      @Override
-      public Account current(HttpServletRequest req) {
-        return new Account();
-      }
-    };
     for (var bad : new String[] {"", "wrong&tag=other"}) {
-      var entries = new PublicRecommendations(json, bad, member).published(request);
+      var entries = new PublicRecommendations(json, bad).published();
       assertFalse(entries.isEmpty());
       assertTrue(entries.stream().allMatch(r -> r.link().isEmpty()));
     }
-    var entries = new PublicRecommendations(json, "test-21", member).published(request);
+    var entries = new PublicRecommendations(json, "test-21").published();
     var siteStripe = Map.of(
         "1847941834", "52c3466d3ae322791f3a1bc7f83a7400",
         "0349413681", "96c9017e1319ea9fad63aa720f3da988",

@@ -146,12 +146,17 @@ class SecurityConfigTest {
   @Import({SecurityConfig.class, CorsConfig.class})
   static class TestConfig implements WebMvcConfigurer {
     @Override public void addResourceHandlers(ResourceHandlerRegistry registry) {
+      registry.addResourceHandler("/external-deals.html")
+          .addResourceLocations(Path.of("../frontend").toAbsolutePath().toUri().toString());
       registry.addResourceHandler("/buying-guides.html", "/privacy.html", "/terms.html", "/assets/policy.css")
           .addResourceLocations(Path.of("../frontend/public").toAbsolutePath().toUri().toString());
     }
     @Bean OAuthRegistrations providers(Environment env) { return new OAuthRegistrations(env); }
     @Bean OAuthSuccess oauth(AccountService accounts, HttpSessionSecurityContextRepository repository) {
       return new OAuthSuccess(accounts, "http://localhost:5173", repository, null);
+    }
+    @Bean PublicRecommendations recommendations() throws java.io.IOException {
+      return new PublicRecommendations(new com.fasterxml.jackson.databind.ObjectMapper(), "sample-21");
     }
     @Bean AccountService accounts() { return new TestAccounts(); }
     @Bean AuthController controller(AccountService accounts, OAuthRegistrations providers,
@@ -186,10 +191,19 @@ class SecurityConfigTest {
       return saved;
     }
   }
+
   @Test
-  void affiliateStoreIsNotPublic() throws Exception {
+  void guestsCanReadTheAffiliateStoreAndPublishedCatalogue() throws Exception {
     mvc.perform(get("/external-deals.html").servletPath("/external-deals.html"))
-        .andExpect(status().is3xxRedirection())
-        .andExpect(redirectedUrl("/?auth=login&returnTo=%2Fexternal-deals.html"));
+        .andExpect(status().isOk())
+        .andExpect(content().string(org.hamcrest.Matchers.containsString("external-root")));
+    mvc.perform(head("/external-deals.html")).andExpect(status().isOk());
+    mvc.perform(get("/api/external-recommendations"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()").value(25))
+        .andExpect(jsonPath("$[0].link").value(org.hamcrest.Matchers.containsString("tag=sample-21")))
+        .andExpect(jsonPath("$[0].status").doesNotExist());
+    mvc.perform(post("/api/external-recommendations")).andExpect(status().isForbidden());
+    mvc.perform(get("/private-policy.html")).andExpect(status().isUnauthorized());
   }
 }

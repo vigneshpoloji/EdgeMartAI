@@ -69,17 +69,14 @@ public class SecurityConfig {
             .logout(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/robots.txt", "/sitemap.xml").permitAll()
+                .requestMatchers(HttpMethod.HEAD, "/external-deals.html").permitAll()
+                .requestMatchers(HttpMethod.GET, "/robots.txt", "/sitemap.xml", "/external-deals.html").permitAll()
                 .requestMatchers(HttpMethod.GET, "/", "/index.html", "/landing.html", "/buying-guides.html", "/privacy.html", "/terms.html", "/delivery", "/delivery/login", "/delivery/signup", "/assets/**", "/images/**", "/logo.svg", "/landing.js", "/favicon.ico").permitAll()
                 .requestMatchers("/auth/**", "/api/**", "/oauth2/**", "/login/oauth2/**", "/error").permitAll()
                 .anyRequest().authenticated()
             )
             .exceptionHandling(errors -> errors
                 .authenticationEntryPoint((req, res, error) -> {
-                    if ("/external-deals.html".equals(req.getServletPath())) {
-                        res.sendRedirect("/?auth=login&returnTo=%2Fexternal-deals.html");
-                        return;
-                    }
                     res.setStatus(401);
                     res.setContentType("application/json");
                     res.getWriter().write("{\"code\":\"SESSION_EXPIRED\",\"message\":\"Sign in to continue.\"}");

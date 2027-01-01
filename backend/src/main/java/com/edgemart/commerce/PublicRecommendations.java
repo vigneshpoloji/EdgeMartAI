@@ -2,7 +2,6 @@ package com.edgemart.commerce;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.util.HashSet;
 import java.util.List;
@@ -11,7 +10,7 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Signed-in customer catalogue. It has no access to local drafts, seller inventory or checkout. */
+/** Public, read-only product catalogue. It has no access to local drafts, seller inventory or checkout. */
 @RestController
 public class PublicRecommendations {
   record Product(
@@ -32,12 +31,10 @@ public class PublicRecommendations {
       String description,
       String link) {}
 
-  private final AccountService accounts;
   private final List<Recommendation> published;
 
-  public PublicRecommendations(ObjectMapper mapper, @Value("${AMAZON_ASSOCIATES_TAG:}") String tag, AccountService accounts)
+  public PublicRecommendations(ObjectMapper mapper, @Value("${AMAZON_ASSOCIATES_TAG:}") String tag)
       throws IOException {
-    this.accounts = accounts;
     List<Product> products;
     try (var stream = new ClassPathResource("recommendations.json").getInputStream()) {
       products = mapper.readValue(stream, new TypeReference<>() {});
@@ -67,8 +64,7 @@ public class PublicRecommendations {
   }
 
   @GetMapping("/api/external-recommendations")
-  public List<Recommendation> published(HttpServletRequest request) {
-    accounts.current(request);
+  public List<Recommendation> published() {
     return published;
   }
 }

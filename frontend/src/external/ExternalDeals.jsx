@@ -1,6 +1,4 @@
 import { productArtwork } from './productArtwork.js';
-import { AuthProvider } from "../authentication/AuthProvider";
-import AffiliateAccess, { affiliateLogin } from "./AffiliateAccess";
 import React, { useState, useEffect } from "react";
 import { AmazonSearch } from "./AmazonSearch.jsx";
 import { createRoot } from "react-dom/client";
@@ -83,12 +81,8 @@ export function ExternalDealsPage() {
       try {
         const response = await fetch("/api/external-recommendations", {
           signal: controller.signal,
-          credentials: "same-origin",
+          credentials: "omit",
         });
-        if (response.status === 401) {
-          window.location.replace(affiliateLogin);
-          return;
-        }
         if (!response.ok) throw new Error();
         const products = await response.json();
         if (!Array.isArray(products)) throw new Error();
@@ -216,9 +210,5 @@ export function ExternalDealsPage() {
   );
 }
 createRoot(document.getElementById("external-root")).render(
-  <AuthProvider>
-    <AffiliateAccess>
-      <ExternalDealsPage />
-    </AffiliateAccess>
-  </AuthProvider>,
+  <ExternalDealsPage />,
 );
