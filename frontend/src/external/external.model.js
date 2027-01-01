@@ -1,10 +1,7 @@
-import { isFlipkartTrackingLink } from './flipkartOffers.js';
-
 export const merchantName = (merchant) => (merchant === 'amazon' ? 'Amazon' : 'Flipkart');
 export function externalLink(merchant, value) {
   if (typeof value !== 'string' || /[\s\\#]/.test(value)) return '';
   try {
-    if (merchant === 'flipkart' && isFlipkartTrackingLink(value)) return value;
     const url = new URL(value);
     if (!value.startsWith('https://' + url.hostname + '/') || /%(2f|5c|2e)/i.test(url.pathname))
       return '';
@@ -31,7 +28,7 @@ export function externalLink(merchant, value) {
       )
         return '';
       if (name === key) {
-        if (found || raw !== key || extra.length || !/^[A-Za-z0-9_-]{3,120}$/.test(id || ''))
+        if (found || !id || raw !== key || extra.length || !/^[A-Za-z0-9_-]{3,120}$/.test(id || ''))
           return '';
         found = true;
       }
@@ -41,6 +38,15 @@ export function externalLink(merchant, value) {
     return '';
   }
 }
+// Only publish valid, tagged Amazon India recommendations in this storefront.
+export function amazonCatalogue(entries) {
+  return entries.filter((item) =>
+    item?.merchant === 'amazon' &&
+    (item.status === undefined || item.status === 'published') &&
+    externalLink('amazon', item.link)
+  );
+}
+
 export function recommendationValues(values) {
   const result = {
     ...values,

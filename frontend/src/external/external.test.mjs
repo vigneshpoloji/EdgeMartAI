@@ -1,11 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { amazonSearchTag, externalLink, recommendationValues, emptyRecommendation } from './external.model.js';
+import { amazonCatalogue, amazonSearchTag, externalLink, recommendationValues, emptyRecommendation } from './external.model.js';
 
 const amazon =
   'https://www.amazon.in/A-Book/dp/B000000001/ref=abc?linkCode=ll1&tag=sample-21&language=en_IN';
 const flipkart =
   'https://dl.flipkart.com/dl/a-book/p/itmabc123?pid=TEST&affid=sample123&affExtParam1=books';
+
+test('public store includes only published Amazon items and preserves their original tracking URLs', () => {
+  const book = { merchant: 'amazon', link: amazon };
+  const phone = { ...book, status: 'published', link: 'https://www.amazon.in/dp/B000000002?tag=sample-21' };
+  const mixed = [
+    book, null, { merchant: 'flipkart', link: flipkart }, { merchant: 'meesho', link: amazon },
+    { ...book, status: 'draft' }, { ...book, link: 'https://www.amazon.in/dp/B000000003?tag' },
+    { ...book, link: 'https://linksredirect.com/?cid=1' }, phone,
+  ];
+  const visible = amazonCatalogue(mixed);
+  assert.deepEqual(visible, [book, phone]);
+  assert.equal(amazonSearchTag(visible), 'sample-21');
+});
 
 test('keeps full Amazon and Flipkart tracking links intact', () => {
   for (const [merchant, link] of [

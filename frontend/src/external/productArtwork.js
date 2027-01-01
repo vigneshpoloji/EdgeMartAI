@@ -11,9 +11,9 @@ const devices = [
   'B0CNMRWFWH', 'B0FDKKLYWV', 'B01LNFYCHM',
 ];
 
-export function productArtwork(merchant, validatedLink, illustrationId) {
-  if (!validatedLink || !['amazon', 'flipkart'].includes(merchant)) return null;
-  const asin = merchant === 'flipkart' ? illustrationId : new URL(validatedLink).pathname.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/i)?.[1];
+export function productArtwork(merchant, validatedLink) {
+  if (merchant !== 'amazon' || !validatedLink) return null;
+  const asin = new URL(validatedLink).pathname.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/i)?.[1];
   const book = books.indexOf(asin);
   if (book >= 0) {
     const x = 14 + (book % 5) * 301;

@@ -1,35 +1,21 @@
-import { isStoreLink, storeLinks } from './storeLinks.js';
-import { withFlipkartOffers } from './flipkartOffers.js';
 import { productArtwork } from './productArtwork.js';
 import React, { useState, useEffect } from "react";
 import { AmazonSearch } from "./AmazonSearch.jsx";
 import { createRoot } from "react-dom/client";
 import { ArrowUpRight, BookOpen, RefreshCw } from "lucide-react";
 import { SELLER_DEPARTMENTS } from "../sellers/departments.js";
-import { amazonSearchTag, externalLink, merchantName } from "./external.model.js";
+import { amazonCatalogue, amazonSearchTag, externalLink, merchantName } from "./external.model.js";
 import "./external-deals.css";
 
-const departments = [...SELLER_DEPARTMENTS, { id: 'fashion', name: 'Fashion' }];
-const mobileView = window.matchMedia('(max-width: 600px)');
-const subscribeToViewport = (notify) => {
-  mobileView.addEventListener('change', notify);
-  return () => mobileView.removeEventListener('change', notify);
-};
-
 export function RecommendationCard({ entry, onEdit }) {
-  const store = isStoreLink(entry);
-  const link = store ? entry.link : externalLink(entry.merchant, entry.link);
-  const art = store
-    ? { src: '/images/affiliate/' + entry.id + '.svg', width: 320, height: 260, viewBox: '0 0 320 260' }
-    : productArtwork(entry.merchant, link, entry.illustrationId);
-  const dept = departments.find((item) => item.id === entry.department);
-  const merchant = store ? entry.label : merchantName(entry.merchant);
-  const direct = store && !entry.affiliate;
-  const linkLabel = direct ? 'No commission' : 'Affiliate link';
+  const link = externalLink(entry.merchant, entry.link);
+  const art = productArtwork(entry.merchant, link);
+  const dept = SELLER_DEPARTMENTS.find((item) => item.id === entry.department);
+  const merchant = merchantName(entry.merchant);
   const destination = {
     href: link,
     target: '_blank',
-    rel: direct ? 'noopener noreferrer' : 'sponsored noopener',
+    rel: 'sponsored noopener',
     referrerPolicy: 'strict-origin-when-cross-origin',
   };
   const clipId = React.useId();
@@ -47,7 +33,7 @@ export function RecommendationCard({ entry, onEdit }) {
   return (
     <article className="external-card">
       {link ? (
-        <a className="external-art" {...destination} aria-label={`View ${entry.name} on ${merchant} (${linkLabel.toLowerCase()})`}>
+        <a className="external-art" {...destination} aria-label={`View ${entry.name} on ${merchant} (affiliate link)`}>
           {preview}
         </a>
       ) : (
@@ -55,7 +41,7 @@ export function RecommendationCard({ entry, onEdit }) {
       )}
       <div className="external-card-top">
         <span className="external-category">{dept?.name || 'Recommendation'}</span>
-        <span>{onEdit ? entry.status : link ? linkLabel : merchant}</span>
+        <span>{onEdit ? entry.status : link ? 'Affiliate link' : merchant}</span>
       </div>
       <h2>{link ? <a {...destination}>{entry.name}</a> : entry.name}</h2>
       <details className="external-notes">
@@ -80,10 +66,7 @@ export function RecommendationCard({ entry, onEdit }) {
 }
 
 export function ExternalDealsPage() {
-  const [products, setProducts] = useState([]);
-  const mobile = React.useSyncExternalStore(subscribeToViewport, () => mobileView.matches);
-  const stores = storeLinks(mobile);
-  const entries = [...products, ...stores];
+  const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
@@ -101,9 +84,9 @@ export function ExternalDealsPage() {
           credentials: "omit",
         });
         if (!response.ok) throw new Error();
-        const catalogue = await response.json();
-        if (!Array.isArray(catalogue)) throw new Error();
-        if (!controller.signal.aborted) setProducts(withFlipkartOffers(catalogue));
+        const products = await response.json();
+        if (!Array.isArray(products)) throw new Error();
+        if (!controller.signal.aborted) setEntries(amazonCatalogue(products));
       } catch {
         if (!controller.signal.aborted)
           setError("Recommendations could not be loaded.");
@@ -120,7 +103,6 @@ export function ExternalDealsPage() {
       (merchant === "all" || merchant === e.merchant) &&
       (department === "all" || department === e.department),
   );
-  const flipkartLinks = products.some((entry) => entry.merchant === 'flipkart' && externalLink('flipkart', entry.link));
   const searchTag = amazonSearchTag(entries);
   const amazonLinks = entries.some(
     (e) => e.merchant === "amazon" && externalLink(e.merchant, e.link),
@@ -145,9 +127,7 @@ export function ExternalDealsPage() {
           <h1>Affiliate Store</h1>
           <p className="external-disclosure">
             {amazonLinks && <>As an Amazon Associate I earn from qualifying purchases. </>}
-            {flipkartLinks && <>We may earn commission on qualifying Flipkart purchases through Cuelinks. </>}
-            {mobile && <>We may earn commission on AJIOGRAM purchases through Cuelinks. </>}
-            Images are illustrations. Check the store for price and availability.
+            Product images are illustrations. Check the seller’s page for actual appearance, price and availability.
           </p>
         </section>
         <section id="recommendations">
@@ -161,7 +141,7 @@ export function ExternalDealsPage() {
                   onChange={(e) => setDepartment(e.target.value)}
                 >
                   <option value="all">All departments</option>
-                  {departments.filter((d) =>
+                  {SELLER_DEPARTMENTS.filter((d) =>
                     entries.some((e) => e.department === d.id),
                   ).map((item) => (
                     <option key={item.id} value={item.id}>
@@ -178,9 +158,6 @@ export function ExternalDealsPage() {
                 >
                   <option value="all">All merchants</option>
                   <option value="amazon">Amazon</option>
-                  {stores.map((store) => (
-                    <option key={store.id} value={store.merchant}>{store.label}</option>
-                  ))}
                 </select>
               </label>
             </div>
