@@ -1,7 +1,10 @@
+import { isFlipkartTrackingLink } from './flipkartOffers.js';
+
 export const merchantName = (merchant) => (merchant === 'amazon' ? 'Amazon' : 'Flipkart');
 export function externalLink(merchant, value) {
   if (typeof value !== 'string' || /[\s\\#]/.test(value)) return '';
   try {
+    if (merchant === 'flipkart' && isFlipkartTrackingLink(value)) return value;
     const url = new URL(value);
     if (!value.startsWith('https://' + url.hostname + '/') || /%(2f|5c|2e)/i.test(url.pathname))
       return '';

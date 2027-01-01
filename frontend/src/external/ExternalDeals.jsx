@@ -1,3 +1,4 @@
+import { withFlipkartOffers } from './flipkartOffers.js';
 import { productArtwork } from './productArtwork.js';
 import React, { useState, useEffect } from "react";
 import { AmazonSearch } from "./AmazonSearch.jsx";
@@ -9,7 +10,7 @@ import "./external-deals.css";
 
 export function RecommendationCard({ entry, onEdit }) {
   const link = externalLink(entry.merchant, entry.link);
-  const art = productArtwork(entry.merchant, link);
+  const art = productArtwork(entry.merchant, link, entry.illustrationId);
   const dept = SELLER_DEPARTMENTS.find((item) => item.id === entry.department);
   const merchant = merchantName(entry.merchant);
   const destination = {
@@ -86,7 +87,7 @@ export function ExternalDealsPage() {
         if (!response.ok) throw new Error();
         const products = await response.json();
         if (!Array.isArray(products)) throw new Error();
-        if (!controller.signal.aborted) setEntries(products);
+        if (!controller.signal.aborted) setEntries(withFlipkartOffers(products));
       } catch {
         if (!controller.signal.aborted)
           setError("Recommendations could not be loaded.");
@@ -103,6 +104,7 @@ export function ExternalDealsPage() {
       (merchant === "all" || merchant === e.merchant) &&
       (department === "all" || department === e.department),
   );
+  const flipkartLinks = entries.some((entry) => entry.merchant === 'flipkart' && externalLink('flipkart', entry.link));
   const searchTag = amazonSearchTag(entries);
   const amazonLinks = entries.some(
     (e) => e.merchant === "amazon" && externalLink(e.merchant, e.link),
@@ -127,6 +129,7 @@ export function ExternalDealsPage() {
           <h1>Affiliate Store</h1>
           <p className="external-disclosure">
             {amazonLinks && <>As an Amazon Associate I earn from qualifying purchases. </>}
+            {flipkartLinks && <>We may earn commission on qualifying Flipkart purchases through Cuelinks. </>}
             Product images are illustrations. Check the seller’s page for actual appearance, price and availability.
           </p>
         </section>
@@ -158,6 +161,7 @@ export function ExternalDealsPage() {
                 >
                   <option value="all">All merchants</option>
                   <option value="amazon">Amazon</option>
+                  {flipkartLinks && <option value="flipkart">Flipkart</option>}
                 </select>
               </label>
             </div>
