@@ -14,7 +14,15 @@ import org.springframework.web.bind.annotation.RestController;
 /** Signed-in customer catalogue. It has no access to local drafts, seller inventory or checkout. */
 @RestController
 public class PublicRecommendations {
-  record Product(String asin, String department, String name, String description) {}
+  record Product(
+      String asin, String department, String name, String description, String siteStripeLinkId) {
+    String amazonLink(String tag) {
+      String url = "https://www.amazon.in/dp/" + asin;
+      if (siteStripeLinkId == null) return url + "?tag=" + tag;
+      return url + "?th=1&linkCode=ll2&tag=" + tag
+          + "&linkId=" + siteStripeLinkId + "&ref_=as_li_ss_tl";
+    }
+  }
 
   record Recommendation(
       String id,
@@ -35,6 +43,7 @@ public class PublicRecommendations {
       products = mapper.readValue(stream, new TypeReference<>() {});
     }
     var ids = new HashSet<String>();
+    var stripeIds = new HashSet<String>();
     boolean enabled = tag.matches("[a-zA-Z0-9_-]{3,120}");
     published =
         products.stream()
@@ -42,8 +51,10 @@ public class PublicRecommendations {
                 item -> {
                   if (!item.asin().matches("[A-Z0-9]{10}") || !ids.add(item.asin()))
                     throw new IllegalArgumentException("Invalid or repeated catalogue ASIN");
-                  String link =
-                      enabled ? "https://www.amazon.in/dp/" + item.asin() + "?tag=" + tag : "";
+                  String linkId = item.siteStripeLinkId();
+                  if (linkId != null && (!linkId.matches("[0-9a-f]{32}") || !stripeIds.add(linkId)))
+                    throw new IllegalArgumentException("Invalid or repeated SiteStripe link ID");
+                  String link = enabled ? item.amazonLink(tag) : "";
                   return new Recommendation(
                       "external-amazon-" + item.asin(),
                       "amazon",

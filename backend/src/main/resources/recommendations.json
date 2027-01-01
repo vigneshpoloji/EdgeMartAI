@@ -1,18 +1,21 @@
 [
   {
     "asin": "1847941834",
+    "siteStripeLinkId": "52c3466d3ae322791f3a1bc7f83a7400",
     "department": "books",
     "name": "Atomic Habits · James Clear",
     "description": "Choose this if you keep making plans that fall apart on a busy weekday. Try one small experiment alongside the book. Put a notebook beside your charger and write one sentence each time you plug in your phone. If the hard part is protecting an hour you already set aside, Deep Work may be a better first read."
   },
   {
     "asin": "0349413681",
+    "siteStripeLinkId": "96c9017e1319ea9fad63aa720f3da988",
     "department": "books",
     "name": "Deep Work · Cal Newport",
     "description": "For students or developers who spend a whole evening at a laptop and finish very little. Start by picking one concrete result for a study block, such as getting a failing test to pass. If your work involves frequent support requests, agree on a short quiet window with your team before trying a long session."
   },
   {
     "asin": "9390166268",
+    "siteStripeLinkId": "b3ea7ec1d9af802ebb1c9d9756f2200a",
     "department": "books",
     "name": "The Psychology of Money · Morgan Housel",
     "description": "A good book-club pick for people who grew up with very different attitudes to money. Ask each reader what their family considered an unnecessary expense and how that changed over time. The short essays lend themselves to a chapter at a time. Readers looking for a spreadsheet tutorial should choose a practical workbook."
@@ -25,6 +28,7 @@
   },
   {
     "asin": "8172234988",
+    "siteStripeLinkId": "f0e60fc74f9f91dbffdb3661530ec754",
     "department": "books",
     "name": "The Alchemist · Paulo Coelho",
     "description": "Choose this for a short shared read if your group enjoys debating a character’s choices. Pause when Santiago has a reason to stay where he is, and ask what would make leaving worth the risk. Readers who prefer detailed historical settings or complex subplots may find the fable quite spare."
