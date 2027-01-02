@@ -71,10 +71,9 @@ function AddressFields({ address, setAddress }) {
     ['name', 'Full name', 'name'],
     ['email', 'Email address', 'email'],
     ['phone', 'Mobile number', 'tel-national'],
-    ['pin', 'PIN code', 'postal-code'],
     ['street', 'Flat, building & street', 'address-line1'],
     ['area', 'Area / landmark (optional)', 'address-line2'],
-    ['city', 'City', 'address-level2'],
+    ['city', 'City / district', 'address-level2'],
     ['state', 'State', 'address-level1'],
   ];
   return (
@@ -85,19 +84,15 @@ function AddressFields({ address, setAddress }) {
           <input
             name={key}
             type={key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'text'}
-            inputMode={['phone', 'pin'].includes(key) ? 'numeric' : undefined}
+            inputMode={key === 'phone' ? 'numeric' : undefined}
             autoComplete={autoComplete}
             required={key !== 'area'}
             minLength={
               key === 'street' ? 5 : ['name', 'city', 'state'].includes(key) ? 2 : undefined
             }
-            pattern={
-              key === 'phone' ? '[6-9][0-9]{9}' : key === 'pin' ? '[1-9][0-9]{5}' : undefined
-            }
-            maxLength={key === 'phone' ? 10 : key === 'pin' ? 6 : key === 'email' ? 254 : 160}
-            placeholder={
-              key === 'phone' ? '10-digit mobile number' : key === 'pin' ? '6-digit PIN' : undefined
-            }
+            pattern={key === 'phone' ? '[6-9][0-9]{9}' : undefined}
+            maxLength={key === 'phone' ? 10 : key === 'email' ? 254 : 160}
+            placeholder={key === 'phone' ? '10-digit mobile number' : undefined}
             value={address[key]}
             onChange={(event) => setAddress((old) => ({ ...old, [key]: event.target.value }))}
           />
@@ -118,7 +113,18 @@ function AddressFields({ address, setAddress }) {
 }
 export default function Checkout({ items, onBack, onClose, onComplete, initialAddress }) {
   const auth = useAuth();
-  const { location, choose } = useLocation();
+  const { location: savedPlace, choose } = useLocation();
+  const [location, setLocation] = useState(() =>
+    initialAddress?.pin &&
+    (initialAddress.pin !== savedPlace?.pin ||
+      (initialAddress.area && initialAddress.area !== savedPlace?.area))
+      ? null
+      : savedPlace,
+  );
+  const selectLocation = (place) => {
+    setLocation(place);
+    if (place) choose(place);
+  };
   const sellers = useSeller();
   const store = useCheckout();
   const basket = useMemo(() => {
@@ -134,6 +140,10 @@ export default function Checkout({ items, onBack, onClose, onComplete, initialAd
     ...emptyAddress,
     name: auth.user?.name || '',
     email: auth.user?.email || '',
+    pin: location?.pin || '',
+    city: location?.city || '',
+    state: location?.state || '',
+    area: location?.area || '',
     ...initialAddress,
   }));
   const [preferences, setPreferences] = useState(initialPreferences);
@@ -193,7 +203,7 @@ export default function Checkout({ items, onBack, onClose, onComplete, initialAd
     const issue =
       sellerIssue ||
       (step === 0
-        ? validateAddress(address) || (liveBackend ? validateLocation(location) : '')
+        ? validateAddress(address) || validateLocation(location)
         : step === 1
           ? validateDelivery(preferences, lines)
           : '');
@@ -220,7 +230,7 @@ export default function Checkout({ items, onBack, onClose, onComplete, initialAd
       basket.error ||
       validateSellerBasket(lines, sellers.products, sellers.profiles) ||
       validateAddress(address) ||
-      (liveBackend ? validateLocation(location) : '') ||
+      validateLocation(location) ||
       validateDelivery(preferences, lines);
     if (issue || !reviewAccepted) {
       setError(issue || 'Confirm the order details before continuing.');
@@ -352,7 +362,14 @@ export default function Checkout({ items, onBack, onClose, onComplete, initialAd
           )}
           {step === 0 && (
             <form onSubmit={next}>
-              {liveBackend && <LocationPicker value={location} onChoose={choose} />}
+              <LocationPicker
+                value={location}
+                onChoose={selectLocation}
+                setAddress={setAddress}
+                initialPin={address.pin}
+                initialArea={address.area}
+                required
+              />
               <AddressFields address={address} setAddress={setAddress} />
               <fieldset className="em-pay-address-label">
                 <legend>Address label</legend>

@@ -1,3 +1,5 @@
+import DeliveryPreference from '../../delivery/DeliveryPreference';
+import {useLocation} from '../../delivery/LocationProvider';
 import { orderNotice } from '../../checkout/orderNotice';
 import useCatalogueCart from '../../sellers/useCatalogueCart';
 import useBuyerCatalogue from '../../sellers/useBuyerCatalogue';
@@ -99,8 +101,7 @@ export default function VegetablesDashboard({ onBackToLanding }) {
   const [cart, setCart] = useCatalogueCart(saved.cart, PRODUCTS);
   const [favorites, setFavorites] = useState(saved.favorites);
   const [pin, setPin] = useState(saved.pin);
-  const [pinDraft, setPinDraft] = useState(saved.pin);
-  const [pinError, setPinError] = useState('');
+  const {location: activePlace}=useLocation();
   const [tab, setTab] = useState('market');
   const [category, setCategory] = useState('all');
   const [query, setQuery] = useState(()=>new URLSearchParams(window.location.search).get('q') || '');
@@ -192,7 +193,7 @@ export default function VegetablesDashboard({ onBackToLanding }) {
       : <button className="gr-add-button" aria-label={`Add ${product.title}, ${product.packs[selectedPack].label} to basket`} onClick={() => { update(product, selectedPack, 1); setToast(`${product.title} added to your basket.`); }} disabled={product.inStock === false}><Plus size={16} /> Add</button>;
   };
   const packSelector = product => <label className="gr-pack"><span className="gr-sr-only">Weight for {product.title}</span><select value={packIndex(product)} onChange={event => setPacks(previous => ({ ...previous, [product.id]: Number(event.target.value) }))}>{product.packs.map((pack, index) => <option key={pack.label} value={index}>{pack.label}</option>)}</select><ChevronDown size={14} aria-hidden="true" /></label>;
-  const openDelivery = () => { setPinDraft(pin); setPinError(''); setPanel('delivery'); };
+  const openDelivery = () => {  setPanel('delivery'); };
 
   return <div className="gr-app">
     <a className="gr-skip" href="#greenroom-market">Skip to the vegetable market</a>
@@ -200,7 +201,7 @@ export default function VegetablesDashboard({ onBackToLanding }) {
     <header className="gr-header"><div className="gr-header-inner">
       <button className="gr-brand" onClick={back} aria-label="EdgeMart, all shopping worlds"><span><Sprout size={25} /></span><div><strong>EdgeMart<span className="gr-brand-period">.</span></strong><small>GREENROOM</small></div></button>
       <nav className="gr-main-nav" aria-label="Vegetable dashboard"><button className={tab === 'market' ? 'is-active' : ''} aria-pressed={tab === 'market'} onClick={() => navigate('market')}>Fresh market</button><button className={tab === 'kitchen' ? 'is-active' : ''} aria-pressed={tab === 'kitchen'} onClick={() => navigate('kitchen')}>Kitchen ideas</button><button className={tab === 'saved' ? 'is-active' : ''} aria-pressed={tab === 'saved'} onClick={() => navigate('saved')}>Saved picks <span>{favorites.length}</span></button></nav>
-      <button className="gr-location" onClick={openDelivery}><MapPin size={17} /><span><small>YOUR DELIVERY PIN</small><strong>{pin || 'Set location'} <ChevronDown size={12} /></strong></span></button>
+      <button className="gr-location" onClick={openDelivery}><MapPin size={17} /><span><small>YOUR DELIVERY PIN</small><strong>{activePlace?.pin || pin || 'Set location'} <ChevronDown size={12} /></strong></span></button>
       <button className="gr-header-cart" onClick={() => setPanel('cart')} aria-label={`Open vegetable basket, ${count} packs`}><ShoppingBag size={17} /><span>My basket</span><b>{count}</b></button>
     </div></header>
 
@@ -256,7 +257,7 @@ export default function VegetablesDashboard({ onBackToLanding }) {
 
     {panel === 'cart' && <Modal title="Your vegetable basket" onClose={() => setPanel(null)} drawer>{lines.length ? <><div className="gr-cart-lines">{lines.map(line => <article className="gr-cart-line" key={lineKey(line.id, line.pack)}><ProduceImage product={line.product} /><div><h3>{line.product.title}</h3><p>{line.packDetails.label} · {currency(line.packDetails.price)} per pack</p><strong>{currency(line.packDetails.price * line.quantity)}</strong><div>{controls(line.product, line.pack)}<button className="gr-icon-button" aria-label={`Remove ${line.product.title}, ${line.packDetails.label} from basket`} onClick={() => setCart(previous => { const next = { ...previous }; delete next[lineKey(line.id, line.pack)]; return next; })}><Trash2 size={16} /></button></div></div></article>)}</div><div className="gr-delivery-progress"><Truck size={17} /><span>{subtotal >= 999 ? 'Free delivery threshold reached.' : `Add ${currency(999 - subtotal)} for free delivery.`}</span><progress value={Math.min(subtotal, 999)} max={999} aria-label="Progress towards free delivery" /></div><div className="gr-cart-totals"><div><span>Subtotal ({count} packs)</span><strong>{currency(subtotal)}</strong></div><div><span>Delivery estimate</span><strong>{delivery ? currency(delivery) : 'FREE'}</strong></div><div className="gr-cart-total"><span>Estimated total</span><strong>{currency(subtotal + delivery)}</strong></div>{savings > 0 && <p>{currency(savings)} saved against list prices.</p>}</div><button className="gr-button gr-checkout-button" onClick={startCheckout}>Continue to checkout <ArrowRight size={17} /></button><p className="gr-checkout-note">{orderNotice}</p><button className="gr-small-link" onClick={() => setCart({})}><Trash2 size={14} /> Clear vegetable basket</button></> : <div className="gr-empty"><ShoppingBag size={36} /><h3>Your basket has possibilities.</h3><p>Start with a favorite vegetable or add a kitchen bundle.</p><button className="gr-button" onClick={() => { setPanel(null); browse(); }}>Explore fresh essentials <ArrowRight size={16} /></button></div>}</Modal>}
 
-    {panel === 'delivery' && <Modal title="Your delivery preference" onClose={() => setPanel(null)}><div className="gr-info-box"><MapPin size={23} /><p>Save a PIN for this vegetable dashboard. Enter your full address in checkout; availability and delivery timing are not verified here.</p></div><form className="gr-pin-form" onSubmit={event => { event.preventDefault(); if (!/^[1-9]\d{5}$/.test(pinDraft)) { setPinError('Enter a valid six-digit Indian PIN code.'); return; } setPin(pinDraft); setPanel(null); setToast('Your delivery PIN is saved in this browser.'); }}><label htmlFor="gr-pin">Vegetable delivery PIN</label><input id="gr-pin" inputMode="numeric" maxLength={6} autoComplete="postal-code" value={pinDraft} onChange={event => { setPinDraft(event.target.value.replace(/\D/g, '')); setPinError(''); }} aria-invalid={Boolean(pinError)} aria-describedby="gr-pin-note" placeholder="e.g. 500049" /><p id="gr-pin-note" className={pinError ? 'gr-error' : ''}>{pinError || 'Your checkout address can be different from this saved preference.'}</p><button className="gr-button" type="submit">Save vegetable PIN <Check size={16} /></button></form><div className="gr-delivery-explainer"><Truck size={20} /><p><strong>Delivery estimate</strong><span>₹49 below ₹999. Free from ₹999 before checkout discounts.</span></p></div></Modal>}
+    {panel === 'delivery' && <Modal title="Your delivery preference" onClose={() => setPanel(null)}><div className="gr-info-box"><MapPin size={23} /><p>Choose your area now. Add your house number and street at checkout.</p></div><DeliveryPreference pin={pin} buttonClass="gr-button" onSave={next=>{setPin(next);setPanel(null);setToast('Delivery location saved.');}}/><div className="gr-delivery-explainer"><Truck size={20} /><p><strong>Delivery estimate</strong><span>₹49 below ₹999. Free from ₹999 before checkout discounts.</span></p></div></Modal>}
 
     {panel === 'help' && <Modal title="Kitchen help & freshness guide" onClose={() => setPanel(null)}><div className="gr-info-box"><ChefHat size={25} /><p>Good ingredients deserve a little care. Quick views include each vegetable’s storage information and available pack sizes.</p></div>{[
       { title: 'How can I keep my vegetables fresh?', text: 'Use the shelf-life guidance in each product quick view. Keep refrigerated vegetables chilled and onions in dry storage. Check product packaging for handling instructions.' },

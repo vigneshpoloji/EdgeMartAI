@@ -23,11 +23,7 @@
   letter-spacing: 1.5px;
   font-weight: 700;
 }
-.em-location-picker {
-  display: grid;
-  gap: 9px;
-  min-width: 245px;
-}
+
 .em-location-picker strong {
   display: flex;
   align-items: center;
@@ -51,12 +47,110 @@
   gap: 8px;
   flex-wrap: wrap;
 }
-.em-coordinate-fields label {
+.em-location-picker {
   display: grid;
-  gap: 5px;
-  font-size: 12px;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  margin-bottom: 16px;
+  gap: 12px;
+  border-radius: 16px;
+  background: #f4faf8;
+  border: 1px solid #d6e7e3;
+  color: #173e38;
+  text-align: left;
 }
-.em-coordinate-fields input,
+.em-nearby .em-location-picker {
+  max-width: 450px;
+  margin-bottom: 0;
+}
+.em-location-picker .em-location-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+.em-location-picker .em-location-options > span {
+  font-size: 13px;
+  line-height: 44px;
+  color: #576964;
+}
+.em-location-picker .em-location-options button,
+.em-location-picker > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: #115c50;
+  color: white;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 10px;
+  transition: background 0.18s ease;
+}
+.em-location-picker .em-location-options button:hover {
+  background: #0a473c;
+}
+.em-location-picker label,
+.em-location-picker .em-location-options label {
+  display: grid;
+  flex: 1 0 115px;
+  gap: 5px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.em-location-picker .em-location-options input,
+.em-location-picker label select {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 44px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  padding: 8px 11px;
+  color: #173e38;
+  border: 1px solid #adc7c0;
+  border-radius: 10px;
+  background: white;
+}
+.em-location-picker :is(input, select, button):focus-visible {
+  outline: 3px solid #238171;
+  outline-offset: 2px;
+}
+.em-location-picker small[role='status'] {
+  line-height: 1.55;
+  font-size: 13px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.em-location-picker small:empty {
+  display: none;
+}
+.em-location-picker p[role='alert'] {
+  margin: 0;
+  font-size: 13px;
+}
+@media (max-width: 600px) {
+  .em-location-picker .em-location-options {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+  .em-location-picker .em-location-options > span {
+    line-height: 18px;
+    text-align: center;
+  }
+}
+
 .em-driver input {
   padding: 10px;
   border: 1px solid #ced8d5;

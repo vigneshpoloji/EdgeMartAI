@@ -38,7 +38,15 @@ export default function DeliveryLocationForm({ order, onSaved }) {
     <form onSubmit={save} className="em-delivery-location-form">
       <h4>Add your delivery location</h4>
       <p>Your driver needs the location of your delivery address before accepting pickup.</p>
-      <LocationPicker value={location} onChoose={setLocation} />
+      <LocationPicker
+        initialPin={order.address?.pin}
+        initialArea={order.address?.area}
+        value={location}
+        onChoose={(place) => {
+          setError('');
+          setLocation(place);
+        }}
+      />
       {error && <p role="alert">{error}</p>}
       <button type="submit" disabled={pending || Boolean(validateLocation(location))}>
         {pending ? 'Saving…' : 'Save delivery location'}

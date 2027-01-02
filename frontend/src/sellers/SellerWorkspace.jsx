@@ -21,7 +21,7 @@ function StoreSettings() {
         setValues(old => ({ ...old, deliveryUpiId: event.target.value }));
       }} />
     <small>Use your store’s receiving UPI ID. The buyer pays the full order total to this ID at delivery. Leave it blank to offer cash only on new orders.</small>
-  </label>}</div>{repo.liveBackend && <LocationPicker label="Store pickup location" value={values.location} onChoose={location=>setValues({...values,location})}/>} {error && <p className="em-seller-error" role="alert">{error}</p>}{saved && <p role="status" className="em-seller-success"><Check size={16}/>Store details saved.</p>}<button className="em-seller-primary" type="submit">Save store details</button></form></section>;
+  </label>}</div>{repo.liveBackend && <LocationPicker label="Store pickup location" value={values.location} onChoose={location=>{setSaved(false);setValues(old=>({...old,location,city:location?.city||old.city}));}}/>} {error && <p className="em-seller-error" role="alert">{error}</p>}{saved && <p role="status" className="em-seller-success"><Check size={16}/>Store details saved.</p>}<button className="em-seller-primary" type="submit">Save store details</button></form></section>;
 }
 export default function SellerWorkspace({ department: dept, navigate, Overview }) {
   const auth=useAuth();

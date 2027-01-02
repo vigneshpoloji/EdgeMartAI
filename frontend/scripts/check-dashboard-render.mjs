@@ -23,12 +23,13 @@ const server=await createServer({configFile:false,cacheDir:'.dashboard-render-ca
 }]});
 let checks=0;
 try{
+  const {LocationProvider}=await server.ssrLoadModule('/src/delivery/LocationProvider.jsx');
   for(const [department,path] of Object.entries(modules)){
     const {default:Dashboard}=await server.ssrLoadModule(`/src/${path}.jsx`);
     window.location.search=`?department=${department}`;
     for(const populated of [false,true]){
       globalThis.__dashboardCatalogue[department]=populated?[catalogueProduct({id:`render-${department}`,sellerId:'seller-test',department,name:'Minimal live listing',description:'Published by the seller dashboard.',variant:'1 pack',unitPaise:19900,stock:3,status:'active',image:'',details:{}},{store:'Test store'})]:[];
-      const html=renderToStaticMarkup(React.createElement(Dashboard,{onBackToLanding:()=>{}}));
+      const html=renderToStaticMarkup(React.createElement(LocationProvider,null,React.createElement(Dashboard,{onBackToLanding:()=>{}})));
       assert.match(html,/<h1[ >]/,`${department} must keep its layout`);
       if(populated)assert.match(html,/Minimal live listing/,`${department} must render the seller listing`);
       console.log(`PASS ${department}: ${populated?'one minimal live product':'empty catalogue'}`);

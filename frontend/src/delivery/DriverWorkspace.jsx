@@ -121,7 +121,7 @@ function DeliveryMap({ order, point, sharing, mapView, setMapView }) {
           {mapView === 'live' && point
             ? `${isStale ? 'Update delayed · ' : ''}Last sent ${indianDate(point.recordedAt, true)} · Accuracy ±${Math.round(point.accuracy || 0)} m`
             : urls
-              ? 'Map data © OpenStreetMap contributors.'
+              ? 'Map pins may be approximate. Check the written address. © OpenStreetMap contributors.'
               : 'Select an order and a saved location to view its map.'}
         </span>
       </footer>

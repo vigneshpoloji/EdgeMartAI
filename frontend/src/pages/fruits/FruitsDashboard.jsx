@@ -1,3 +1,5 @@
+import DeliveryPreference from '../../delivery/DeliveryPreference';
+import {useLocation} from '../../delivery/LocationProvider';
 import { orderNotice } from '../../checkout/orderNotice';
 import useCatalogueCart from '../../sellers/useCatalogueCart';
 import useBuyerCatalogue from '../../sellers/useBuyerCatalogue';
@@ -165,8 +167,7 @@ export default function FruitsDashboard({ onBackToLanding }) {
   const [cart, setCart] = useCatalogueCart(preferences.cart, FRUITS_PRODUCTS);
   const [favorites, setFavorites] = useState(preferences.favorites);
   const [pin, setPin] = useState(preferences.pin);
-  const [pinDraft, setPinDraft] = useState(preferences.pin);
-  const [pinError, setPinError] = useState('');
+  const {location: activePlace}=useLocation();
   const [category, setCategory] = useState('all');
   const [query, setQuery] = useState(()=>new URLSearchParams(window.location.search).get('q') || '');
   const [view, setView] = useState('market');
@@ -439,8 +440,7 @@ export default function FruitsDashboard({ onBackToLanding }) {
           <button
             aria-label="Delivery details"
             onClick={() => {
-              setPinDraft(pin);
-              setPinError('');
+
               setPanel('delivery');
             }}
           >
@@ -450,7 +450,7 @@ export default function FruitsDashboard({ onBackToLanding }) {
         </nav>
         <div className="of-sidebar-note">
           <span className="of-note-icon">
-            
+
           </span>
           <small>A BETTER EVERYDAY</small>
           <h3>
@@ -505,8 +505,7 @@ export default function FruitsDashboard({ onBackToLanding }) {
           <button
             className="of-delivery-button"
             onClick={() => {
-              setPinDraft(pin);
-              setPinError('');
+
               setPanel('delivery');
             }}
           >
@@ -514,7 +513,7 @@ export default function FruitsDashboard({ onBackToLanding }) {
             <span>
               <small>DELIVER TO</small>
               <strong>
-                {pin || 'Set your PIN'} <ChevronDown size={12} />
+                {activePlace?.pin || pin || 'Set your PIN'} <ChevronDown size={12} />
               </strong>
             </span>
           </button>
@@ -1213,49 +1212,7 @@ export default function FruitsDashboard({ onBackToLanding }) {
         <Dialog title="Your delivery preference" onClose={() => setPanel(null)}>
           <div className="of-info-intro">
             <MapPin size={24} />
-            <p>
-              Save your delivery PIN for this browser. You can enter your full
-              address during checkout.
-            </p>
-          </div>
-          <form
-            className="of-pin-form"
-            onSubmit={event => {
-              event.preventDefault();
-              if (!/^[1-9]\d{5}$/.test(pinDraft)) {
-                setPinError('Enter a valid six-digit Indian PIN code.');
-                return;
-              }
-              setPin(pinDraft);
-              setPanel(null);
-              setNotice(
-                'Delivery PIN saved. Add your full address at checkout.'
-              );
-            }}
-          >
-            <label htmlFor="of-pin">Delivery PIN code</label>
-            <input
-              id="of-pin"
-              inputMode="numeric"
-              autoComplete="postal-code"
-              maxLength={6}
-              value={pinDraft}
-              onChange={event => {
-                setPinDraft(event.target.value.replace(/\D/g, ''));
-                setPinError('');
-              }}
-              aria-invalid={Boolean(pinError)}
-              aria-describedby="of-pin-note"
-              placeholder="e.g. 500049"
-            />
-            <p id="of-pin-note" className={pinError ? 'of-error' : ''}>
-              {pinError ||
-                'Saving a PIN does not verify delivery availability. Checkout confirms the address.'}
-            </p>
-            <button className="of-primary" type="submit">
-              Save delivery PIN <Check size={16} />
-            </button>
-          </form>
+            <p>Choose your area now. Add your house number and street at checkout.</p></div><DeliveryPreference pin={pin} buttonClass="of-primary" onSave={next=>{setPin(next);setPanel(null);setNotice('Delivery location saved.');}}/>
           <div className="of-delivery-info">
             <Truck size={19} />
             <div>
@@ -1316,7 +1273,7 @@ export default function FruitsDashboard({ onBackToLanding }) {
               }}
               onClose={() => setCheckout(null)}
             />}
-      
+
     </div>
   );
 }
